@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Royaume des Polygones — Défi PFEQ 2e cycle</title>
+
+  <!-- Tailwind CSS pour une mise en page adaptative et soignée -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Polices rondes et très lisibles pour un jeu éducatif (avec fallbacks système) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tone.js pour la synthèse sonore ludique (avec secours natif Web Audio API intégré) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       STYLE GLOBAL : THÈME « ROYAUME MAGIQUE »
+       Palette harmonieuse inspirée des jeux éducatifs premium (type Netmath)
+       ===================================================================== */
+    :root {
+      --font-display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+      --font-body: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
+      --royal-gold: #f59e0b;
+      --royal-gold-dark: #b45309;
+      --parchment-bg: #fffdf7;
+      --parchment-border: #eab308;
+      --emerald-ok: #10b981;
+      --emerald-dark: #047857;
+      --ruby-err: #f43f5e;
+      --ruby-dark: #be123c;
+      --arcane-indigo: #4f46e5;
+      --arcane-dark: #3730a3;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-body);
+      color: #1e293b;
+      background: radial-gradient(circle at 20% 15%, #4c1d95 0%, #312e81 42%, #1e1b4b 82%, #0f172a 100%);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: 0.01em;
+    }
+
+    /* Fond étoilé scintillant */
+    .star {
+      position: fixed;
+      border-radius: 9999px;
+      background: #fef08a;
+      pointer-events: none;
+      opacity: 0.35;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      z-index: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.18; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.25); }
+    }
+
+    /* Carte parchemin royale lumineuse (contraste maximal pour la géométrie) */
+    .parchment-card {
+      background: linear-gradient(180deg, #fffef9 0%, #fef9ec 100%);
+      border: 3px solid #f2c962;
+      box-shadow:
+        0 18px 40px -12px rgba(15, 23, 42, 0.55),
+        0 6px 0 #c9972c,
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Cadre visuel SVG géométrique */
+    .geo-frame {
+      background: #ffffff;
+      border: 2.5px solid #e2e8f0;
+      box-shadow: inset 0 2px 8px rgba(30, 41, 59, 0.06);
+    }
+
+    /* Boutons tactile style jeu vidéo (effet biseau 3D) */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 2px solid #fef08a;
+      box-shadow: 0 5px 0 #b45309, 0 10px 20px -6px rgba(245, 158, 11, 0.5);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fde68a 0%, #fbbf24 100%);
+    }
+    .btn-gold:active:not(:disabled) {
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    .btn-indigo {
+      background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 2px solid #c7d2fe;
+      box-shadow: 0 5px 0 #312e81, 0 10px 18px -6px rgba(79, 70, 229, 0.45);
+    }
+    .btn-indigo:hover:not(:disabled) {
+      background: linear-gradient(180deg, #a5b4fc 0%, #6366f1 100%);
+    }
+    .btn-indigo:active:not(:disabled) {
+      box-shadow: 0 2px 0 #312e81;
+    }
+
+    /* Boutons de choix QCM */
+    .btn-choice {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8;
+      color: #1e293b;
+    }
+    .btn-choice:hover:not(:disabled) {
+      border-color: #6366f1;
+      background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+      box-shadow: 0 4px 0 #6366f1;
+      transform: translateY(-1px);
+    }
+    .btn-choice:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #6366f1;
+    }
+    .btn-choice.is-correct {
+      background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%) !important;
+      border-color: #059669 !important;
+      box-shadow: 0 4px 0 #047857 !important;
+      color: #064e3b !important;
+    }
+    .btn-choice.is-wrong {
+      background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%) !important;
+      border-color: #e11d48 !important;
+      box-shadow: 0 4px 0 #be123c !important;
+      color: #881337 !important;
+    }
+    .btn-choice.is-dimmed {
+      opacity: 0.58;
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 2px 0 #cbd5e1 !important;
+    }
+
+    /* Animations ludiques */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSoft 3.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.35s ease;
+    }
+
+    @keyframes bounceHappy {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      30% { transform: translateY(-10px) rotate(-4deg); }
+      60% { transform: translateY(-4px) rotate(4deg); }
+    }
+    .mascot-happy {
+      animation: bounceHappy 0.6s ease;
+    }
+
+    @keyframes tiltSad {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-9deg) translateY(2px); }
+      70% { transform: rotate(5deg); }
+    }
+    .mascot-sad {
+      animation: tiltSad 0.55s ease;
+    }
+
+    @keyframes proofFadeIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .proof-overlay {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: proofFadeIn 0.35s ease forwards;
+    }
+
+    /* Barre de progression brillante */
+    .progress-fill {
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 50%, #34d399 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.45) 50%, transparent 80%);
+      animation: sheen 2.2s linear infinite;
+    }
+    @keyframes sheen {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Canvas de confettis par-dessus l'interface sans bloquer les clics */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Décor de silhouettes de château en bas de page */
+    .castle-horizon {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 110px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.28;
+    }
+
+    /* Raccourcis de focus propres pour l'accessibilité clavier */
+    button:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 2px;
+    }
+
+    /* Style subtil pour le défilement de la révision */
+    .review-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .review-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .review-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start px-3 py-4 sm:px-6 sm:py-6">
+
+  <!-- Conteneur des étoiles décoratives générées en JS -->
+  <div id="stars-layer" aria-hidden="true"></div>
+
+  <!-- Silhouette féerique du royaume à l'horizon -->
+  <svg class="castle-horizon" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#0f172a" d="M0,160 L0,115 Q160,85 320,120 Q480,150 610,110 L610,72 L626,52 L642,72 L642,96 L675,96 L675,45 L698,16 L721,45 L721,96 L754,96 L754,70 L770,50 L786,70 L786,105 L815,105 L815,122 Q980,82 1160,125 Q1310,148 1440,108 L1440,160 Z"/>
+  </svg>
+
+  <!-- Canvas dédié aux confettis -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Conteneur principal centré -->
+  <main class="relative z-10 w-full max-w-5xl flex flex-col gap-4">
+
+    <!-- =================================================================
+         ÉCRAN 1 : ACCUEIL DU ROYAUME
+         ================================================================= -->
+    <section id="screen-start" class="parchment-card rounded-3xl p-6 sm:p-10 text-center flex flex-col items-center gap-5 animate-pop mt-2 sm:mt-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100 border-2 border-indigo-200 text-indigo-800 text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+        <span>✨ PFEQ Mathématique</span>
+        <span class="opacity-50">•</span>
+        <span>2e cycle (3e – 4e année)</span>
+      </div>
+
+      <!-- Emblème animé et mascotte Plume le Hibou Géomètre -->
+      <div class="relative flex items-center justify-center animate-float my-1">
+        <svg viewBox="0 0 220 175" class="w-44 sm:w-52 h-auto drop-shadow-lg" role="img" aria-label="Plume, le hibou magicien entouré de polygones lumineux">
+          <!-- Halo magique -->
+          <circle cx="110" cy="96" r="68" fill="#fef3c7" opacity="0.9"/>
+          <circle cx="110" cy="96" r="56" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 6"/>
+
+          <!-- Polygones flottants autour du hibou -->
+          <polygon points="28,60 44,50 60,60 54,78 34,78" fill="#818cf8" stroke="#312e81" stroke-width="2"/>
+          <polygon points="184,54 200,70 184,86 168,70" fill="#34d399" stroke="#065f46" stroke-width="2"/>
+          <polygon points="36,138 56,118 68,144" fill="#fb7185" stroke="#881337" stroke-width="2"/>
+          <rect x="164" y="122" width="24" height="24" rx="2" transform="rotate(20 176 134)" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+
+          <!-- Corps du hibou -->
+          <ellipse cx="110" cy="116" rx="38" ry="40" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3"/>
+          <!-- Ventre clair -->
+          <ellipse cx="110" cy="126" rx="24" ry="26" fill="#fef3c7"/>
+          <path d="M98,118 Q103,124 108,118 M112,118 Q117,124 122,118 M104,130 Q110,136 116,130" stroke="#d97706" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+          <!-- Ailes -->
+          <path d="M74,104 C58,114 60,138 78,136 C74,126 75,114 74,104 Z" fill="#4338ca" stroke="#1e1b4b" stroke-width="2.5"/>
+          <path d="M146,104 C162,114 160,138 142,136 C146,126 145,114 146,104 Z" fill="#4338ca" stroke="#1e1b4b" stroke-width="2.5"/>
+
+          <!-- Yeux expressifs -->
+          <circle cx="96" cy="96" r="13" fill="#ffffff" stroke="#1e1b4b" stroke-width="2.5"/>
+          <circle cx="124" cy="96" r="13" fill="#ffffff" stroke="#1e1b4b" stroke-width="2.5"/>
+          <circle cx="98" cy="96" r="6" fill="#1e293b"/>
+          <circle cx="122" cy="96" r="6" fill="#1e293b"/>
+          <circle cx="100" cy="93.5" r="2.2" fill="#ffffff"/>
+          <circle cx="124" cy="93.5" r="2.2" fill="#ffffff"/>
+
+          <!-- Bec doré -->
+          <polygon points="103,103 117,103 110,113" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+
+          <!-- Pattes -->
+          <path d="M97,153 L92,162 M101,154 L101,163 M105,153 L109,161" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+          <path d="M115,153 L111,161 M119,154 L119,163 M123,153 L128,162" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Chapeau de magicien -->
+          <path d="M68,80 Q110,66 152,80 Q110,88 68,80 Z" fill="#6d28d9" stroke="#1e1b4b" stroke-width="2.8"/>
+          <path d="M84,76 L110,18 L136,76 Z" fill="#7c3aed" stroke="#1e1b4b" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Étoile sur le chapeau -->
+          <polygon points="110,38 113,45 121,45 114.5,50 117,57 110,52.5 103,57 105.5,50 99,45 107,45" fill="#fde047" stroke="#b45309" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-indigo-950 leading-tight">
+        Le Royaume des <span class="text-amber-600">Polygones</span>
+      </h1>
+
+      <p class="max-w-2xl text-slate-700 text-base sm:text-lg font-semibold leading-relaxed">
+        Aide <strong>Plume le Hibou Géomètre</strong> à protéger le château&nbsp;! Relève <strong>20 défis illustrés</strong> pour maîtriser les figures planes, leurs côtés, sommets et angles, les polygones convexes ou non convexes ainsi que les droites parallèles et perpendiculaires.
+      </p>
+
+      <!-- Résumé des 4 domaines PFEQ couverts -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-3xl mt-1">
+        <div class="rounded-2xl bg-indigo-50 border-2 border-indigo-200 px-3 py-2.5 text-center">
+          <div class="text-xl mb-0.5">🔷</div>
+          <div class="text-xs sm:text-sm font-extrabold text-indigo-900">Figures planes</div>
+          <div class="text-[11px] font-bold text-indigo-600">5 questions</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 px-3 py-2.5 text-center">
+          <div class="text-xl mb-0.5">📐</div>
+          <div class="text-xs sm:text-sm font-extrabold text-amber-900">Côtés &amp; angles</div>
+          <div class="text-[11px] font-bold text-amber-700">6 questions</div>
+        </div>
+        <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 px-3 py-2.5 text-center">
+          <div class="text-xl mb-0.5">🛡️</div>
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-900">Convexe / Non convexe</div>
+          <div class="text-[11px] font-bold text-emerald-700">6 questions</div>
+        </div>
+        <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 px-3 py-2.5 text-center">
+          <div class="text-xl mb-0.5">╋</div>
+          <div class="text-xs sm:text-sm font-extrabold text-rose-900">Droites // et ⊥</div>
+          <div class="text-[11px] font-bold text-rose-700">3 questions</div>
+        </div>
+      </div>
+
+      <!-- Bouton principal de lancement -->
+      <button id="btn-start" type="button" class="btn-game btn-gold font-display text-xl sm:text-2xl font-bold rounded-2xl px-8 sm:px-12 py-4 mt-2 flex items-center gap-3">
+        <span>Commencer l’aventure</span>
+        <span aria-hidden="true">🏰</span>
+      </button>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-bold text-slate-500 mt-1">
+        <span>💡 Indices sans pénalité</span>
+        <span>🔊 Sons interactifs</span>
+        <span>🎉 Confettis &amp; preuves visuelles</span>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ÉCRAN 2 : JEU INTERACTIF (HUD + CARTE QUESTION)
+         ================================================================= -->
+    <section id="screen-quiz" class="hidden flex-col gap-3 sm:gap-4 w-full">
+
+      <!-- Barre de statut supérieure (HUD) -->
+      <header class="w-full bg-indigo-950/85 backdrop-blur-md border-2 border-indigo-400/40 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 text-white shadow-xl flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Progression textuelle + barre visuelle -->
+        <div class="flex flex-col flex-1 min-w-[175px] gap-1">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+            <span id="hud-progress-label" class="text-amber-300 font-display tracking-wide">Question 1 / 20</span>
+            <span id="hud-percent-label" class="text-indigo-200">5 %</span>
+          </div>
+          <div class="w-full h-3.5 bg-indigo-900/90 rounded-full border border-indigo-500/40 p-0.5 overflow-hidden">
+            <div id="hud-progress-bar" class="progress-fill h-full rounded-full" style="width: 5%;"></div>
+          </div>
+        </div>
+
+        <!-- Compteurs Score / Série + Contrôles Sons & Recommencer -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <div class="flex items-center gap-1.5 bg-indigo-900/90 border border-amber-400/40 rounded-xl px-2.5 py-1.5 text-sm font-extrabold" title="Points">
+            <span aria-hidden="true">⭐</span>
+            <span id="hud-score" class="text-amber-300 tabular-nums">0</span>
+          </div>
+          <div id="hud-streak-badge" class="hidden sm:flex items-center gap-1 bg-indigo-900/90 border border-rose-400/40 rounded-xl px-2.5 py-1.5 text-sm font-extrabold" title="Série de bonnes réponses">
+            <span aria-hidden="true">🔥</span>
+            <span id="hud-streak" class="text-rose-300 tabular-nums">0</span>
+          </div>
+          <button id="btn-sound" type="button" class="btn-game bg-indigo-800 hover:bg-indigo-700 border border-indigo-400/50 rounded-xl p-2 text-lg leading-none" aria-label="Couper ou activer le son" title="Son">
+            <span id="icon-sound">🔊</span>
+          </button>
+          <button id="btn-restart-hud" type="button" class="btn-game bg-indigo-800 hover:bg-rose-700 border border-indigo-400/50 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-1" aria-label="Recommencer la partie" title="Recommencer">
+            <span aria-hidden="true">↺</span>
+            <span class="hidden md:inline">Recommencer</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Carte principale parchemin -->
+      <div id="question-card" class="parchment-card rounded-3xl p-4 sm:p-6 md:p-7 flex flex-col gap-4 animate-pop">
+
+        <!-- En-tête de la carte : Catégorie + Mascotte réactive -->
+        <div class="flex items-center justify-between gap-3">
+          <span id="q-category-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold border-2">
+            🔷 Figures planes
+          </span>
+
+          <!-- Mini mascotte Plume qui réagit aux réponses -->
+          <div class="flex items-center gap-2">
+            <span id="mascot-bubble" class="hidden sm:inline-block bg-indigo-50 border-2 border-indigo-200 text-indigo-900 text-xs font-extrabold rounded-xl px-2.5 py-1">
+              Observe bien la figure&nbsp;!
+            </span>
+            <div id="mascot-mini" class="w-11 h-11 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 80 80" class="w-full h-full">
+                <circle cx="40" cy="44" r="30" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+                <ellipse cx="40" cy="52" rx="19" ry="18" fill="#4f46e5" stroke="#1e1b4b" stroke-width="2"/>
+                <ellipse cx="40" cy="57" rx="11" ry="11" fill="#fef3c7"/>
+                <circle cx="32" cy="43" r="6.5" fill="#fff" stroke="#1e1b4b" stroke-width="1.8"/>
+                <circle cx="48" cy="43" r="6.5" fill="#fff" stroke="#1e1b4b" stroke-width="1.8"/>
+                <circle cx="33" cy="43" r="3" fill="#1e293b"/>
+                <circle cx="47" cy="43" r="3" fill="#1e293b"/>
+                <polygon points="36.5,47.5 43.5,47.5 40,53" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/>
+                <path d="M20,33 Q40,26 60,33 Q40,37 20,33 Z" fill="#6d28d9" stroke="#1e1b4b" stroke-width="2"/>
+                <path d="M27,31 L40,8 L53,31 Z" fill="#7c3aed" stroke="#1e1b4b" stroke-width="2"/>
+                <circle cx="40" cy="21" r="3" fill="#fde047"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grille adaptative : Visuel géométrique (gauche/haut) + Interaction (droite/bas) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+          <!-- Colonne SVG géométrique -->
+          <div class="lg:col-span-6 flex flex-col gap-2">
+            <div class="geo-frame rounded-2xl p-2 sm:p-3 flex items-center justify-center w-full relative overflow-hidden">
+              <div id="q-visual" class="w-full flex items-center justify-center"></div>
+            </div>
+            <p id="q-legend-text" class="hidden text-center text-xs font-bold text-slate-600 bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200"></p>
+          </div>
+
+          <!-- Colonne Question + Indice + Choix QCM -->
+          <div class="lg:col-span-6 flex flex-col gap-3.5 justify-between">
+            <div>
+              <h2 id="q-prompt" class="font-display text-lg sm:text-xl md:text-2xl font-bold text-slate-900 leading-snug"></h2>
+            </div>
+
+            <!-- Bouton & tiroir d'indice magique -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <button id="btn-hint" type="button" class="btn-game inline-flex items-center gap-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 shadow-[0_3px_0_#d97706] px-3.5 py-2 text-xs sm:text-sm font-extrabold">
+                  <span aria-hidden="true">💡</span>
+                  <span>Besoin d’un indice&nbsp;?</span>
+                </button>
+              </div>
+              <div id="hint-box" class="hidden rounded-2xl bg-amber-50 border-2 border-dashed border-amber-400 px-3.5 py-2.5 text-sm font-bold text-amber-950 animate-pop">
+                <span class="font-extrabold text-amber-700">Indice magique&nbsp;: </span>
+                <span id="hint-text"></span>
+              </div>
+            </div>
+
+            <!-- Grille de réponses QCM (4 boutons) -->
+            <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-1" role="group" aria-label="Choix de réponse"></div>
+
+            <p class="hidden sm:block text-[11px] font-bold text-slate-400 text-right mt-0.5">
+              Astuce clavier&nbsp;: touches 1 à 4 pour répondre, Entrée pour continuer.
+            </p>
+          </div>
+        </div>
+
+        <!-- Bandeau de rétroaction immédiate + bouton Suivant -->
+        <div id="feedback-box" class="hidden rounded-2xl border-2.5 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pop">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="text-2xl sm:text-3xl leading-none shrink-0 mt-0.5">✅</div>
+            <div class="flex flex-col gap-0.5">
+              <div id="feedback-title" class="font-display text-base sm:text-lg font-bold"></div>
+              <p id="feedback-explanation" class="text-sm sm:text-[15px] font-bold leading-snug"></p>
+            </div>
+          </div>
+          <button id="btn-next" type="button" class="btn-game btn-indigo font-display text-base sm:text-lg font-bold rounded-2xl px-6 py-3 shrink-0 w-full sm:w-auto flex items-center justify-center gap-2">
+            <span id="btn-next-label">Question suivante</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ÉCRAN 3 : RÉSULTATS FINAUX & BILAN PAR CONCEPT PFEQ
+         ================================================================= -->
+    <section id="screen-end" class="hidden parchment-card rounded-3xl p-5 sm:p-9 flex flex-col items-center gap-5 animate-pop mt-2">
+      <div class="text-5xl sm:text-6xl animate-float" id="end-trophy" aria-hidden="true">👑</div>
+
+      <div class="text-center flex flex-col gap-1">
+        <span id="end-rank-badge" class="inline-block mx-auto px-4 py-1 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+          Archimage des Polygones
+        </span>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-indigo-950 mt-1">
+          Aventure terminée&nbsp;!
+        </h2>
+        <p id="end-message" class="text-slate-700 text-sm sm:text-base font-bold max-w-xl mx-auto mt-0.5"></p>
+      </div>
+
+      <!-- Score global -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 w-full max-w-xl">
+        <div class="flex-1 min-w-[130px] rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-4 text-center">
+          <div class="text-xs font-extrabold uppercase text-indigo-600">Score final</div>
+          <div id="end-score" class="font-display text-3xl sm:text-4xl font-bold text-indigo-950 tabular-nums mt-0.5">0 / 20</div>
+        </div>
+        <div class="flex-1 min-w-[130px] rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 text-center">
+          <div class="text-xs font-extrabold uppercase text-amber-700">Réussite</div>
+          <div id="end-percent" class="font-display text-3xl sm:text-4xl font-bold text-amber-700 tabular-nums mt-0.5">0 %</div>
+        </div>
+        <div class="flex-1 min-w-[130px] rounded-2xl bg-rose-50 border-2 border-rose-200 p-4 text-center">
+          <div class="text-xs font-extrabold uppercase text-rose-600">Meilleure série</div>
+          <div id="end-best-streak" class="font-display text-3xl sm:text-4xl font-bold text-rose-600 tabular-nums mt-0.5">0 🔥</div>
+        </div>
+      </div>
+
+      <!-- Bilan détaillé par concept PFEQ -->
+      <div class="w-full max-w-2xl bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 flex flex-col gap-3">
+        <h3 class="font-display text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+          <span>📊</span>
+          <span>Maîtrise par concept PFEQ</span>
+        </h3>
+        <div id="end-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Liste des erreurs à revoir (masquée si score parfait 20/20) -->
+      <div id="end-review-wrapper" class="hidden w-full max-w-2xl bg-white rounded-2xl border-2 border-rose-200 p-4 sm:p-5 flex flex-col gap-3">
+        <h3 class="font-display text-base sm:text-lg font-bold text-rose-800 flex items-center gap-2">
+          <span>🔍</span>
+          <span>Petite révision de tes erreurs</span>
+        </h3>
+        <div id="end-review-list" class="review-scroll max-h-64 overflow-y-auto pr-1 flex flex-col gap-2.5"></div>
+      </div>
+
+      <!-- Bouton recommencer -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+        <button id="btn-restart-end" type="button" class="btn-game btn-gold font-display text-lg sm:text-xl font-bold rounded-2xl px-8 py-3.5 flex items-center gap-2">
+          <span aria-hidden="true">↺</span>
+          <span>Recommencer l’aventure</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================
+       MODALE IN-DOM DE CONFIRMATION (Zéro alert() / confirm())
+       =================================================================== -->
+  <div id="restart-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="parchment-card rounded-3xl max-w-sm w-full p-6 text-center flex flex-col gap-4 animate-pop">
+      <div class="text-4xl" aria-hidden="true">↺</div>
+      <h3 id="modal-title" class="font-display text-xl font-bold text-indigo-950">Recommencer la partie&nbsp;?</h3>
+      <p class="text-sm font-bold text-slate-600">Ton score et ta progression actuelle seront remis à zéro pour une nouvelle aventure.</p>
+      <div class="flex items-center justify-center gap-3 mt-1">
+        <button id="btn-modal-cancel" type="button" class="btn-game btn-choice font-display font-bold rounded-xl px-5 py-2.5 flex-1">
+          Annuler
+        </button>
+        <button id="btn-modal-confirm" type="button" class="btn-game btn-gold font-display font-bold rounded-xl px-5 py-2.5 flex-1">
+          Oui, rejouer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       JAVASCRIPT MODULAIRE : AUDIO, CONFETTIS, GÉOMÉTRIE EXACTE, QUIZ QA
+       =================================================================== -->
+  <script>
+    'use strict';
+
+    /* -------------------------------------------------------------------
+       1. MOTEUR SONORE ROBUSTE (Tone.js avec secours Web Audio API natif)
+       Aucune URL audio externe ; protégé contre les erreurs autoplay iframe.
+       ------------------------------------------------------------------- */
+    const SoundEngine = (() => {
+      let enabled = true;
+      let audioCtx = null;
+      let toneSynth = null;
+
+      function ensureNativeCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playNativeTone(freq, startOffset, duration, type = 'triangle', volume = 0.14) {
+        try {
+          const ctx = ensureNativeCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_) {
+          // Silence sécurisé si le navigateur bloque l'audio
+        }
+      }
+
+      function playNotes(sequence) {
+        if (!enabled) return;
+        // Utilisation prioritaire de Tone.js si chargé et prêt
+        if (typeof Tone !== 'undefined') {
+          try {
+            if (Tone.context.state !== 'running') {
+              Tone.start().catch(() => {});
+            }
+            if (!toneSynth) {
+              toneSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.01, decay: 0.12, sustain: 0.08, release: 0.25 }
+              }).toDestination();
+              toneSynth.volume.value = -10;
+            }
+            const now = Tone.now();
+            sequence.forEach(({ note, time, dur }) => {
+              toneSynth.triggerAttackRelease(note, dur, now + time);
+            });
+            return;
+          } catch (_) {
+            // Bascule automatique vers Web Audio API natif
+          }
+        }
+        // Secours Web Audio natif
+        sequence.forEach(({ freq, time, dur, type }) => {
+          playNativeTone(freq, time, dur, type || 'triangle', 0.12);
+        });
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) SoundEngine.click();
+          return enabled;
+        },
+        click: () => playNotes([{ note: 'C5', freq: 523.25, time: 0, dur: 0.07, type: 'sine' }]),
+        hint: () => playNotes([
+          { note: 'E5', freq: 659.25, time: 0, dur: 0.12, type: 'sine' },
+          { note: 'B5', freq: 987.77, time: 0.09, dur: 0.22, type: 'sine' }
+        ]),
+        correct: () => playNotes([
+          { note: 'C5', freq: 523.25, time: 0, dur: 0.11 },
+          { note: 'E5', freq: 659.25, time: 0.08, dur: 0.11 },
+          { note: 'G5', freq: 783.99, time: 0.16, dur: 0.24 }
+        ]),
+        wrong: () => playNotes([
+          { note: 'E4', freq: 329.63, time: 0, dur: 0.16, type: 'sawtooth' },
+          { note: 'C4', freq: 261.63, time: 0.13, dur: 0.26, type: 'sawtooth' }
+        ]),
+        victory: () => playNotes([
+          { note: 'C5', freq: 523.25, time: 0, dur: 0.14 },
+          { note: 'E5', freq: 659.25, time: 0.1, dur: 0.14 },
+          { note: 'G5', freq: 783.99, time: 0.2, dur: 0.16 },
+          { note: 'C6', freq: 1046.5, time: 0.34, dur: 0.42 },
+          { note: 'E6', freq: 1318.5, time: 0.42, dur: 0.42 }
+        ])
+      };
+    })();
+
+    /* -------------------------------------------------------------------
+       2. MOTEUR DE CONFETTIS SUR CANVAS (Responsive & sans surcharge)
+       ------------------------------------------------------------------- */
+    const ConfettiEngine = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+      const colors = ['#f59e0b', '#fde047', '#10b981', '#6366f1', '#f43f5e', '#38bdf8', '#a855f7'];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resize);
+
+      function burst(count = 70, originX = 0.5, originY = 0.35) {
+        if (!canvas.width) resize();
+        const ox = canvas.width * originX;
+        const oy = canvas.height * originY;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 10;
+          particles.push({
+            x: ox,
+            y: oy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 5,
+            size: 5 + Math.random() * 7,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            gravity: 0.24 + Math.random() * 0.08,
+            life: 1,
+            decay: 0.008 + Math.random() * 0.009,
+            shape: i % 3 // 0 rectangle, 1 cercle, 2 losange
+          });
+        }
+        if (!rafId) animate();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter(p => p.life > 0.02 && p.y < canvas.height + 40);
+        for (const p of particles) {
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.life -= p.decay;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 0) {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else if (p.shape === 1) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -p.size / 1.8);
+            ctx.lineTo(p.size / 1.8, 0);
+            ctx.lineTo(0, p.size / 1.8);
+            ctx.lineTo(-p.size / 1.8, 0);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          rafId = null;
+        }
+      }
+
+      return { resize, burst };
+    })();
+
+    /* -------------------------------------------------------------------
+       3. UTILITAIRES DE GÉOMÉTRIE MATHÉMATIQUE EXACTE (SVG)
+       Garantit : arcs parfaitement orientés, angles droits perpendiculaires
+       à toute inclinaison, traits d'isométrie exacts, vérification convexe.
+       ------------------------------------------------------------------- */
+    const GeoMath = {
+      fmt: n => Number(n.toFixed(2)),
+
+      vecSub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+      vecLen: v => Math.hypot(v[0], v[1]),
+      vecNorm: v => {
+        const l = Math.hypot(v[0], v[1]) || 1;
+        return [v[0] / l, v[1] / l];
+      },
+      rotatePts: (pts, cx, cy, deg) => {
+        const rad = deg * Math.PI / 180;
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        return pts.map(([x, y]) => [
+          cx + (x - cx) * c - (y - cy) * s,
+          cy + (x - cx) * s + (y - cy) * c
+        ]);
+      },
+      regularPolygon: (cx, cy, r, sides, startDeg = -90) => {
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const rad = (startDeg + i * (360 / sides)) * Math.PI / 180;
+          pts.push([cx + r * Math.cos(rad), cy + r * Math.sin(rad)]);
+        }
+        return pts;
+      },
+      /**
+       * Assure un parcours horaire en coordonnées écran SVG (+y vers le bas)
+       * grâce à la formule de l'aire algébrique (Shoelace).
+       */
+      ensureClockwise: pts => {
+        let sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % pts.length];
+          sum += (p1[0] * p2[1] - p2[0] * p1[1]);
+        }
+        return sum >= 0 ? pts : [...pts].reverse();
+      },
+      ptsStr: pts => pts.map(p => `${GeoMath.fmt(p[0])},${GeoMath.fmt(p[1])}`).join(' '),
+
+      /**
+       * Calcule l'angle intérieur exact au sommet i d'un polygone orienté CW.
+       * Retourne les vecteurs unitaires vers next/prev et l'angle en degrés (0..360).
+       */
+      interiorAngleInfo: (rawPts, idx) => {
+        const pts = GeoMath.ensureClockwise(rawPts);
+        const n = pts.length;
+        const prev = pts[(idx - 1 + n) % n];
+        const curr = pts[idx];
+        const next = pts[(idx + 1) % n];
+        const aStart = Math.atan2(next[1] - curr[1], next[0] - curr[0]);
+        const aEnd = Math.atan2(prev[1] - curr[1], prev[0] - curr[0]);
+        const deg = ((aEnd - aStart) * 180 / Math.PI + 360) % 360;
+        return { prev, curr, next, aStart, aEnd, deg };
+      },
+
+      /**
+       * Dessine un arc d'angle intérieur exact (gère aussi les angles rentrants > 180° !).
+       */
+      svgInteriorArc: (rawPts, idx, radius = 20, fill = 'rgba(245,158,11,0.35)', stroke = '#d97706', strokeWidth = 2.2) => {
+        const info = GeoMath.interiorAngleInfo(rawPts, idx);
+        const sx = info.curr[0] + radius * Math.cos(info.aStart);
+        const sy = info.curr[1] + radius * Math.sin(info.aStart);
+        const ex = info.curr[0] + radius * Math.cos(info.aEnd);
+        const ey = info.curr[1] + radius * Math.sin(info.aEnd);
+        const largeArc = info.deg > 180 ? 1 : 0;
+        const f = GeoMath.fmt;
+        return `
+          <path d="M ${f(info.curr[0])} ${f(info.curr[1])} L ${f(sx)} ${f(sy)} A ${radius} ${radius} 0 ${largeArc} 1 ${f(ex)} ${f(ey)} Z"
+                fill="${fill}" stroke="none"/>
+          <path d="M ${f(sx)} ${f(sy)} A ${radius} ${radius} 0 ${largeArc} 1 ${f(ex)} ${f(ey)}"
+                fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+        `;
+      },
+
+      /**
+       * Dessine un arc exact entre deux rayons définis en degrés (coordonnées SVG : 0° = droite, -90° = haut).
+       * sweepFlag: 0 = antihoraire (du rayon 1 vers le haut/gauche), 1 = horaire.
+       */
+      svgRayArc: (cx, cy, r, deg1, deg2, sweepFlag = 0, fill = 'rgba(245,158,11,0.28)', stroke = '#d97706', sw = 3) => {
+        const r1 = deg1 * Math.PI / 180;
+        const r2 = deg2 * Math.PI / 180;
+        const sx = cx + r * Math.cos(r1);
+        const sy = cy + r * Math.sin(r1);
+        const ex = cx + r * Math.cos(r2);
+        const ey = cy + r * Math.sin(r2);
+        const delta = sweepFlag === 1
+          ? ((deg2 - deg1) % 360 + 360) % 360
+          : ((deg1 - deg2) % 360 + 360) % 360;
+        const largeArc = delta > 180 ? 1 : 0;
+        const f = GeoMath.fmt;
+        return `
+          <path d="M ${f(cx)} ${f(cy)} L ${f(sx)} ${f(sy)} A ${r} ${r} 0 ${largeArc} ${sweepFlag} ${f(ex)} ${f(ey)} Z" fill="${fill}"/>
+          <path d="M ${f(sx)} ${f(sy)} A ${r} ${r} 0 ${largeArc} ${sweepFlag} ${f(ex)} ${f(ey)}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
+        `;
+      },
+
+      /**
+       * Dessine un symbole d'angle droit (petit carré ∟) rigoureusement aligné aux deux côtés,
+       * même si la figure est tournée à un angle arbitraire.
+       */
+      svgRightAngle: (curr, pA, pB, size = 14, stroke = '#e11d48', fill = 'rgba(244,63,94,0.18)') => {
+        const u = GeoMath.vecNorm(GeoMath.vecSub(pA, curr));
+        const v = GeoMath.vecNorm(GeoMath.vecSub(pB, curr));
+        const c1 = [curr[0] + u[0] * size, curr[1] + u[1] * size];
+        const c2 = [c1[0] + v[0] * size, c1[1] + v[1] * size];
+        const c3 = [curr[0] + v[0] * size, curr[1] + v[1] * size];
+        const f = GeoMath.fmt;
+        return `<path d="M ${f(c1[0])} ${f(c1[1])} L ${f(c2[0])} ${f(c2[1])} L ${f(c3[0])} ${f(c3[1])}"
+                      fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M ${f(curr[0])} ${f(curr[1])} L ${f(c1[0])} ${f(c1[1])} L ${f(c2[0])} ${f(c2[1])} L ${f(c3[0])} ${f(c3[1])} Z"
+                      fill="${fill}" stroke="none"/>`;
+      },
+
+      /**
+       * Dessine des petits traits d'isométrie perpendiculaires au milieu d'un segment.
+       */
+      svgTicks: (p1, p2, count = 1, color = '#4f46e5', len = 6.5) => {
+        const mx = (p1[0] + p2[0]) / 2;
+        const my = (p1[1] + p2[1]) / 2;
+        const dir = GeoMath.vecNorm(GeoMath.vecSub(p2, p1));
+        const perp = [-dir[1], dir[0]];
+        const gap = 4.5;
+        let out = '';
+        for (let k = 0; k < count; k++) {
+          const offset = (k - (count - 1) / 2) * gap;
+          const cx = mx + dir[0] * offset;
+          const cy = my + dir[1] * offset;
+          out += `<line x1="${GeoMath.fmt(cx - perp[0] * len)}" y1="${GeoMath.fmt(cy - perp[1] * len)}"
+                        x2="${GeoMath.fmt(cx + perp[0] * len)}" y2="${GeoMath.fmt(cy + perp[1] * len)}"
+                        stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`;
+        }
+        return out;
+      },
+
+      /**
+       * Dessine un ou plusieurs chevrons de parallélisme orientés exactement selon (p1 -> p2).
+       */
+      svgParallelArrows: (p1, p2, count = 2, color = '#059669', size = 7, posRatio = 0.5) => {
+        const bx = p1[0] + (p2[0] - p1[0]) * posRatio;
+        const by = p1[1] + (p2[1] - p1[1]) * posRatio;
+        const dir = GeoMath.vecNorm(GeoMath.vecSub(p2, p1));
+        const perp = [-dir[1], dir[0]];
+        let out = '';
+        for (let k = 0; k < count; k++) {
+          const off = (k - (count - 1) / 2) * 7;
+          const tip = [bx + dir[0] * off + dir[0] * (size * 0.5), by + dir[1] * off + dir[1] * (size * 0.5)];
+          const w1 = [tip[0] - dir[0] * size + perp[0] * (size * 0.65), tip[1] - dir[1] * size + perp[1] * (size * 0.65)];
+          const w2 = [tip[0] - dir[0] * size - perp[0] * (size * 0.65), tip[1] - dir[1] * size - perp[1] * (size * 0.65)];
+          out += `<path d="M ${GeoMath.fmt(w1[0])} ${GeoMath.fmt(w1[1])} L ${GeoMath.fmt(tip[0])} ${GeoMath.fmt(tip[1])} L ${GeoMath.fmt(w2[0])} ${GeoMath.fmt(w2[1])}"
+                        fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        return out;
+      },
+
+      /**
+       * Grille quadrillée nette de cahier de mathématiques (pas exact de 20px).
+       */
+      svgGridDefs: (id = 'grid20', step = 20) => `
+        <defs>
+          <pattern id="${id}" width="${step}" height="${step}" patternUnits="userSpaceOnUse">
+            <path d="M ${step} 0 L 0 0 0 ${step}" fill="none" stroke="#dbeafe" stroke-width="1"/>
+          </pattern>
+        </defs>
+      `,
+
+      /**
+       * Flèches d'extrémité pour une vraie droite (infinie).
+       */
+      svgInfiniteLine: (p1, p2, color = '#1e293b', sw = 3.4) => {
+        const dir = GeoMath.vecNorm(GeoMath.vecSub(p2, p1));
+        const perp = [-dir[1], dir[0]];
+        const arrow = (tip, d) => {
+          const b1 = [tip[0] - d[0] * 10 + perp[0] * 5.2, tip[1] - d[1] * 10 + perp[1] * 5.2];
+          const b2 = [tip[0] - d[0] * 10 - perp[0] * 5.2, tip[1] - d[1] * 10 - perp[1] * 5.2];
+          return `<polygon points="${GeoMath.fmt(tip[0])},${GeoMath.fmt(tip[1])} ${GeoMath.fmt(b1[0])},${GeoMath.fmt(b1[1])} ${GeoMath.fmt(b2[0])},${GeoMath.fmt(b2[1])}" fill="${color}"/>`;
+        };
+        const inv = [-dir[0], -dir[1]];
+        return `
+          <line x1="${GeoMath.fmt(p1[0])}" y1="${GeoMath.fmt(p1[1])}" x2="${GeoMath.fmt(p2[0])}" y2="${GeoMath.fmt(p2[1])}" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>
+          ${arrow(p2, dir)}
+          ${arrow(p1, inv)}
+        `;
+      }
+    };
+
+    /* -------------------------------------------------------------------
+       4. BANQUE DES 20 QUESTIONS (EXACTEMENT 20, AUDITÉES MATHÉMATIQUEMENT)
+       Répartition :
+       - figures  (5) : Q1 à Q5
+       - desc     (6) : Q6 à Q11
+       - polygones(6) : Q12 à Q17
+       - droites  (3) : Q18 à Q20 (EXACTEMENT 3 questions parallèles / perpendiculaires)
+       ------------------------------------------------------------------- */
+    const CATEGORIES = {
+      figures:   { label: 'Figures planes',         icon: '🔷', cls: 'bg-indigo-100 text-indigo-900 border-indigo-300', bar: 'bg-indigo-500' },
+      desc:      { label: 'Côtés, sommets et angles', icon: '📐', cls: 'bg-amber-100 text-amber-900 border-amber-300',   bar: 'bg-amber-500' },
+      polygones: { label: 'Polygones (convexe / non convexe)', icon: '🛡️', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', bar: 'bg-emerald-500' },
+      droites:   { label: 'Droites // et ⊥',         icon: '╋',  cls: 'bg-rose-100 text-rose-900 border-rose-300',      bar: 'bg-rose-500' }
+    };
+
+    const QUESTIONS = [
+      /* =================== FIGURES PLANES (5 questions) =================== */
+      {
+        id: 'Q1',
+        category: 'figures',
+        prompt: 'Observe bien cette figure plane et ses symboles. Quel est son nom le plus précis\u00A0?',
+        legend: 'Légende\u00A0: ∟ = angle droit (90°)  •  Un trait identique sur chaque côté = longueurs égales',
+        hint: 'Ne te fie pas à son inclinaison\u00A0! Regarde si ses 4 côtés sont égaux ET s’il possède 4 angles droits.',
+        choices: ['Un carré', 'Un losange', 'Un rectangle', 'Un triangle'],
+        answer: 'Un carré',
+        explanation: 'Même incliné de côté, c’est un carré, car il possède 4 côtés isométriques (de même longueur) et 4 angles droits (90°).',
+        renderSVG: (showProof) => {
+          // Carré exact tourné à 45° autour de (190, 124), rayon 82 -> côté = 115.97px exact
+          const pts = [[190, 42], [272, 124], [190, 206], [108, 124]];
+          let marks = '';
+          for (let i = 0; i < 4; i++) {
+            marks += GeoMath.svgRightAngle(pts[i], pts[(i + 3) % 4], pts[(i + 1) % 4], 14, showProof ? '#059669' : '#e11d48', showProof ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.16)');
+            marks += GeoMath.svgTicks(pts[i], pts[(i + 1) % 4], 1, showProof ? '#047857' : '#4f46e5', 7);
+          }
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un carré incliné à 45 degrés avec 4 côtés égaux et 4 angles droits">
+              ${GeoMath.svgGridDefs('g1')}
+              <rect width="380" height="250" fill="url(#g1)" rx="12"/>
+              <text x="190" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#475569" font-family="Nunito,sans-serif">Figure A</text>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#e0e7ff" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
+              ${marks}
+              ${showProof ? `<g class="proof-overlay">
+                <rect x="86" y="216" width="208" height="26" rx="13" fill="#059669"/>
+                <text x="190" y="233" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Nunito,sans-serif">4 côtés égaux + 4 angles droits</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q2',
+        category: 'figures',
+        prompt: 'Observe les côtés et les angles de cette figure. De quelle figure plane s’agit-il\u00A0?',
+        legend: 'Légende\u00A0: Un trait identique sur chaque côté = 4 côtés de même longueur',
+        hint: 'Les 4 côtés sont tous égaux, mais ses coins sont-ils droits comme ceux d’une feuille\u00A0?',
+        choices: ['Un losange', 'Un carré', 'Un rectangle', 'Un cercle'],
+        answer: 'Un losange',
+        explanation: 'C’est un losange\u00A0: ses 4 côtés ont exactement la même longueur, mais il n’a pas d’angle droit (2 angles aigus de 60° et 2 angles obtus de 120°).',
+        renderSVG: (showProof) => {
+          // Losange non carré : rx=104, ry=60 -> angles 60° et 120° très nets !
+          const pts = [[190, 64], [294, 124], [190, 184], [86, 124]];
+          let marks = '';
+          for (let i = 0; i < 4; i++) {
+            marks += GeoMath.svgTicks(pts[i], pts[(i + 1) % 4], 1, '#4f46e5', 7);
+          }
+          const proof = showProof ? `<g class="proof-overlay">
+            ${GeoMath.svgInteriorArc(pts, 0, 22, 'rgba(249,115,22,0.28)', '#ea580c', 2.2)}
+            ${GeoMath.svgInteriorArc(pts, 2, 22, 'rgba(249,115,22,0.28)', '#ea580c', 2.2)}
+            ${GeoMath.svgInteriorArc(pts, 1, 24, 'rgba(14,165,233,0.28)', '#0284c7', 2.2)}
+            ${GeoMath.svgInteriorArc(pts, 3, 24, 'rgba(14,165,233,0.28)', '#0284c7', 2.2)}
+            <text x="190" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">120°</text>
+            <text x="190" y="156" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">120°</text>
+            <text x="128" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">60°</text>
+            <text x="252" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">60°</text>
+            <rect x="108" y="213" width="164" height="26" rx="13" fill="#059669"/>
+            <text x="190" y="230" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Aucun angle de 90°</text>
+          </g>` : '';
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un losange ayant 4 côtés égaux, deux angles aigus de 60 degrés et deux angles obtus de 120 degrés">
+              ${GeoMath.svgGridDefs('g2')}
+              <rect width="380" height="250" fill="url(#g2)" rx="12"/>
+              <text x="190" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">Figure B</text>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#d1fae5" stroke="#065f46" stroke-width="3.5" stroke-linejoin="round"/>
+              ${marks}
+              ${proof}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q3',
+        category: 'figures',
+        prompt: 'Quelle est cette figure plane du royaume\u00A0?',
+        legend: 'Légende\u00A0: ∟ = angle droit  •  1 trait = petits côtés égaux  •  2 traits = grands côtés égaux',
+        hint: 'Regarde ses 4 angles droits et compare les traits sur les côtés voisins (un long et un court).',
+        choices: ['Un rectangle', 'Un carré', 'Un losange', 'Un pentagone'],
+        answer: 'Un rectangle',
+        explanation: 'C’est un rectangle\u00A0: il a 4 angles droits et ses côtés opposés sont de même longueur (2 grands côtés et 2 petits côtés).',
+        renderSVG: (showProof) => {
+          // Rectangle exact 196 x 90, légèrement incliné de -10°
+          const base = [[92, 82], [288, 82], [288, 172], [92, 172]];
+          const pts = GeoMath.rotatePts(base, 190, 127, -10);
+          let marks = '';
+          for (let i = 0; i < 4; i++) {
+            marks += GeoMath.svgRightAngle(pts[i], pts[(i + 3) % 4], pts[(i + 1) % 4], 13, '#e11d48', 'rgba(244,63,94,0.16)');
+          }
+          marks += GeoMath.svgTicks(pts[0], pts[1], 2, '#4f46e5', 7);
+          marks += GeoMath.svgTicks(pts[2], pts[3], 2, '#4f46e5', 7);
+          marks += GeoMath.svgTicks(pts[1], pts[2], 1, '#059669', 7);
+          marks += GeoMath.svgTicks(pts[3], pts[0], 1, '#059669', 7);
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un rectangle incliné ayant 4 angles droits et côtés opposés égaux">
+              ${GeoMath.svgGridDefs('g3')}
+              <rect width="380" height="250" fill="url(#g3)" rx="12"/>
+              <text x="190" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">Figure C</text>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#fef3c7" stroke="#92400e" stroke-width="3.5" stroke-linejoin="round"/>
+              ${marks}
+              ${showProof ? `<g class="proof-overlay">
+                <rect x="75" y="214" width="230" height="26" rx="13" fill="#059669"/>
+                <text x="190" y="231" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">4 angles droits, côtés opposés égaux</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q4',
+        category: 'figures',
+        prompt: 'Comment appelle-t-on cette figure plane fermée formée d’une seule ligne courbe\u00A0?',
+        legend: 'Note\u00A0: Le point O indique le centre exact de la figure.',
+        hint: 'Cette figure n’a aucun côté droit et aucun sommet pointu.',
+        choices: ['Un cercle', 'Un polygone', 'Un losange', 'Un triangle'],
+        answer: 'Un cercle',
+        explanation: 'C’est un cercle\u00A0! Tous les points de son contour courbe sont à la même distance du centre O. Attention\u00A0: ce n’est pas un polygone.',
+        renderSVG: (showProof) => `
+          <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un cercle parfait de centre O avec un contour courbe">
+            ${GeoMath.svgGridDefs('g4')}
+            <rect width="380" height="250" fill="url(#g4)" rx="12"/>
+            <text x="190" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">Figure D</text>
+            <circle cx="190" cy="128" r="78" fill="#fce7f3" stroke="#be185d" stroke-width="3.8"/>
+            <circle cx="190" cy="128" r="4" fill="#be185d"/>
+            <text x="190" y="148" text-anchor="middle" font-size="13" font-weight="800" fill="#9d174d">O</text>
+            <!-- Annotation contour courbe -->
+            <line x1="278" y1="62" x2="251" y2="79" stroke="#475569" stroke-width="2"/>
+            <circle cx="251" cy="79" r="3" fill="#475569"/>
+            <text x="282" y="59" font-size="11.5" font-weight="800" fill="#334155">contour</text>
+            <text x="282" y="72" font-size="11.5" font-weight="800" fill="#334155">courbe</text>
+            ${showProof ? `<g class="proof-overlay">
+              <line x1="190" y1="128" x2="268" y2="128" stroke="#059669" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <text x="229" y="121" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">rayon</text>
+              <rect x="86" y="216" width="208" height="25" rx="12.5" fill="#be185d"/>
+              <text x="190" y="232" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Cercle ≠ polygone (ligne courbe)</text>
+            </g>` : ''}
+          </svg>`
+      },
+      {
+        id: 'Q5',
+        category: 'figures',
+        prompt: 'Parmi ces quatre figures (A, B, C et D), laquelle est un triangle\u00A0?',
+        legend: '',
+        hint: 'Un triangle doit avoir exactement 3 sommets ET 3 côtés DROITS (aucun côté courbe\u00A0!).',
+        preserveOrder: true,
+        choices: ['La figure A', 'La figure B', 'La figure C', 'La figure D'],
+        answer: 'La figure B',
+        explanation: 'Seule la figure B est un triangle (3 côtés droits, 3 sommets). La figure D a un côté courbe\u00A0: ce n’est donc pas un triangle\u00A0!',
+        renderSVG: (showProof) => {
+          const pent = GeoMath.regularPolygon(121, 206, 36, 5, -90);
+          const okBadge = (x, y) => showProof ? `<g class="proof-overlay"><circle cx="${x}" cy="${y}" r="12" fill="#059669"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">✓</text></g>` : '';
+          const badBadge = (x, y, txt) => showProof ? `<g class="proof-overlay"><circle cx="${x}" cy="${y}" r="12" fill="#e11d48"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">✗</text><text x="${x - 84}" y="${y + 88}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#be123c">${txt}</text></g>` : '';
+          return `
+            <svg viewBox="0 0 460 280" class="w-full h-auto max-h-[270px]" role="img" aria-label="Quatre figures : A est un rectangle, B est un triangle, C est un pentagone, D est un secteur avec un bord courbe">
+              <!-- Tuile A : rectangle -->
+              <rect x="18" y="16" width="206" height="118" rx="16" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.5"/>
+              <circle cx="40" cy="38" r="13" fill="#4f46e5"/><text x="40" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">A</text>
+              <rect x="76" y="49" width="94" height="52" fill="#e0e7ff" stroke="#312e81" stroke-width="3"/>
+              ${badBadge(204, 38, '4 côtés')}
+
+              <!-- Tuile B : VRAI triangle (tourné) -->
+              <rect x="236" y="16" width="206" height="118" rx="16" fill="${showProof ? '#ecfdf5' : '#f8fafc'}" stroke="${showProof ? '#059669' : '#cbd5e1'}" stroke-width="${showProof ? 3.5 : 2.5}"/>
+              <circle cx="258" cy="38" r="13" fill="#4f46e5"/><text x="258" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">B</text>
+              <polygon points="338,34 390,104 292,92" fill="#a7f3d0" stroke="#065f46" stroke-width="3" stroke-linejoin="round"/>
+              ${okBadge(422, 38)}
+
+              <!-- Tuile C : pentagone -->
+              <rect x="18" y="146" width="206" height="118" rx="16" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.5"/>
+              <circle cx="40" cy="168" r="13" fill="#4f46e5"/><text x="40" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">C</text>
+              <polygon points="${GeoMath.ptsStr(pent)}" fill="#fef3c7" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+              ${badBadge(204, 168, '5 côtés')}
+
+              <!-- Tuile D : secteur circulaire (piège bord courbe !) -->
+              <rect x="236" y="146" width="206" height="118" rx="16" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.5"/>
+              <circle cx="258" cy="168" r="13" fill="#4f46e5"/><text x="258" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">D</text>
+              <path d="M 339 242 L 296 184 A 72 72 0 0 1 382 184 Z" fill="#ffe4e6" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+              ${showProof ? `<path d="M 296 184 A 72 72 0 0 1 382 184" fill="none" stroke="#e11d48" stroke-width="5" class="proof-overlay"/>` : ''}
+              ${badBadge(422, 168, '1 côté courbe\u00A0!')}
+            </svg>`;
+        }
+      },
+
+      /* =============== DESCRIPTION : CÔTÉS, SOMMETS, ANGLES (6 Q) =============== */
+      {
+        id: 'Q6',
+        category: 'desc',
+        prompt: 'Combien de côtés et de sommets possède cette figure plane (un hexagone)\u00A0?',
+        legend: '',
+        hint: 'Compte chaque petit coin pointu en partant du haut et en faisant un tour complet sans en oublier.',
+        preserveOrder: true,
+        choices: ['5 côtés et 5 sommets', '6 côtés et 6 sommets', '7 côtés et 7 sommets', '8 côtés et 8 sommets'],
+        answer: '6 côtés et 6 sommets',
+        explanation: 'Cet hexagone compte exactement 6 côtés et 6 sommets. Règle d’or\u00A0: un polygone a toujours le même nombre de côtés que de sommets\u00A0!',
+        renderSVG: (showProof) => {
+          const pts = GeoMath.regularPolygon(190, 126, 84, 6, -90);
+          const lblPts = GeoMath.regularPolygon(190, 126, 106, 6, -90);
+          let proof = '';
+          if (showProof) {
+            proof = pts.map((p, i) => `
+              <g class="proof-overlay">
+                <circle cx="${GeoMath.fmt(lblPts[i][0])}" cy="${GeoMath.fmt(lblPts[i][1])}" r="11" fill="#059669"/>
+                <text x="${GeoMath.fmt(lblPts[i][0])}" y="${GeoMath.fmt(lblPts[i][1] + 4)}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${i + 1}</text>
+                <circle cx="${GeoMath.fmt(p[0])}" cy="${GeoMath.fmt(p[1])}" r="5.5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+              </g>
+            `).join('');
+          } else {
+            proof = pts.map(p => `<circle cx="${GeoMath.fmt(p[0])}" cy="${GeoMath.fmt(p[1])}" r="4.5" fill="#312e81"/>`).join('');
+          }
+          return `
+            <svg viewBox="0 0 380 252" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un hexagone régulier">
+              ${GeoMath.svgGridDefs('g6')}
+              <rect width="380" height="252" fill="url(#g6)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#fef3c7" stroke="#b45309" stroke-width="3.6" stroke-linejoin="round"/>
+              ${proof}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q7',
+        category: 'desc',
+        prompt: 'Observe l’angle marqué par l’arc doré. De quel type d’angle s’agit-il\u00A0?',
+        legend: '',
+        hint: 'Compare cette ouverture au coin d’une feuille (angle droit de 90°). Est-elle plus fermée ou plus ouverte\u00A0?',
+        choices: ['Un angle aigu', 'Un angle droit', 'Un angle obtus', 'Un angle plat'],
+        answer: 'Un angle aigu',
+        explanation: 'C’est un angle aigu (42°)\u00A0: il est plus petit (plus fermé) qu’un angle droit (90°).',
+        renderSVG: (showProof) => {
+          // Sommet (112, 188), rayon 1 à -5°, rayon 2 à -47° -> delta exact = 42.0°
+          const vx = 112, vy = 188, len = 185;
+          const r1 = -5 * Math.PI / 180;
+          const r2 = -47 * Math.PI / 180;
+          const r90 = -95 * Math.PI / 180;
+          const p1 = [vx + len * Math.cos(r1), vy + len * Math.sin(r1)];
+          const p2 = [vx + len * Math.cos(r2), vy + len * Math.sin(r2)];
+          const p90 = [vx + 135 * Math.cos(r90), vy + 135 * Math.sin(r90)];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un angle aigu mesurant exactement 42 degrés">
+              ${GeoMath.svgGridDefs('g7')}
+              <rect width="380" height="250" fill="url(#g7)" rx="12"/>
+              ${GeoMath.svgRayArc(vx, vy, 58, -5, -47, 0, 'rgba(245,158,11,0.34)', '#d97706', 3.2)}
+              ${showProof ? `<g class="proof-overlay">
+                <line x1="${vx}" y1="${vy}" x2="${GeoMath.fmt(p90[0])}" y2="${GeoMath.fmt(p90[1])}" stroke="#64748b" stroke-width="2.4" stroke-dasharray="6 5"/>
+                ${GeoMath.svgRightAngle([vx, vy], p1, p90, 16, '#64748b', 'rgba(100,116,139,0.1)')}
+                <text x="${GeoMath.fmt(p90[0] + 10)}" y="${GeoMath.fmt(p90[1] + 6)}" font-size="11.5" font-weight="800" fill="#475569">90° (équerre)</text>
+                <rect x="200" y="196" width="150" height="28" rx="14" fill="#059669"/>
+                <text x="275" y="214" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">42° &lt; 90° (aigu)</text>
+              </g>` : ''}
+              <line x1="${vx}" y1="${vy}" x2="${GeoMath.fmt(p1[0])}" y2="${GeoMath.fmt(p1[1])}" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+              <line x1="${vx}" y1="${vy}" x2="${GeoMath.fmt(p2[0])}" y2="${GeoMath.fmt(p2[1])}" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="${vx}" cy="${vy}" r="5.5" fill="#4f46e5" stroke="#fff" stroke-width="2"/>
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q8',
+        category: 'desc',
+        prompt: 'Observe l’angle formé par ces deux rayons (arc violet). Comment le décrit-on\u00A0?',
+        legend: '',
+        hint: 'Imagine poser le coin d’un livre dans l’ouverture\u00A0: cet angle est-il plus petit ou plus grand que le coin\u00A0?',
+        choices: ['Un angle obtus', 'Un angle aigu', 'Un angle droit', 'Un angle nul (0°)'],
+        answer: 'Un angle obtus',
+        explanation: 'C’est un angle obtus (132°)\u00A0: il est plus grand (plus ouvert) qu’un angle droit (90°), mais plus petit qu’un angle plat (180°).',
+        renderSVG: (showProof) => {
+          // Sommet (196, 178), rayon 1 à -8°, rayon 2 à -140° -> delta exact = 132.0°
+          const vx = 196, vy = 178, len = 148;
+          const r1 = -8 * Math.PI / 180;
+          const r2 = -140 * Math.PI / 180;
+          const r90 = -98 * Math.PI / 180;
+          const p1 = [vx + len * Math.cos(r1), vy + len * Math.sin(r1)];
+          const p2 = [vx + len * Math.cos(r2), vy + len * Math.sin(r2)];
+          const p90 = [vx + 126 * Math.cos(r90), vy + 126 * Math.sin(r90)];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un angle obtus mesurant exactement 132 degrés">
+              ${GeoMath.svgGridDefs('g8')}
+              <rect width="380" height="250" fill="url(#g8)" rx="12"/>
+              ${GeoMath.svgRayArc(vx, vy, 50, -8, -140, 0, 'rgba(139,92,246,0.28)', '#7c3aed', 3.2)}
+              ${showProof ? `<g class="proof-overlay">
+                <line x1="${vx}" y1="${vy}" x2="${GeoMath.fmt(p90[0])}" y2="${GeoMath.fmt(p90[1])}" stroke="#64748b" stroke-width="2.4" stroke-dasharray="6 5"/>
+                ${GeoMath.svgRightAngle([vx, vy], p1, p90, 15, '#64748b', 'rgba(100,116,139,0.1)')}
+                <text x="${GeoMath.fmt(p90[0] + 8)}" y="${GeoMath.fmt(p90[1] - 4)}" font-size="11.5" font-weight="800" fill="#475569">90°</text>
+                <rect x="108" y="206" width="164" height="28" rx="14" fill="#059669"/>
+                <text x="190" y="224" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">132° &gt; 90° (obtus)</text>
+              </g>` : ''}
+              <line x1="${vx}" y1="${vy}" x2="${GeoMath.fmt(p1[0])}" y2="${GeoMath.fmt(p1[1])}" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+              <line x1="${vx}" y1="${vy}" x2="${GeoMath.fmt(p2[0])}" y2="${GeoMath.fmt(p2[1])}" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="${vx}" cy="${vy}" r="5.5" fill="#7c3aed" stroke="#fff" stroke-width="2"/>
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q9',
+        category: 'desc',
+        prompt: 'Observe ce quadrilatère (un trapèze rectangle) posé sur le quadrillage. Combien d’angles droits possède-t-il\u00A0?',
+        legend: 'Astuce\u00A0: Le quadrillage forme des angles droits partout où se croisent ses lignes.',
+        hint: 'Regarde les deux coins de gauche où le côté vertical rencontre les côtés horizontaux.',
+        preserveOrder: true,
+        choices: ['0 angle droit', '1 angle droit', '2 angles droits', '4 angles droits'],
+        answer: '2 angles droits',
+        explanation: 'Il possède exactement 2 angles droits (les deux coins à gauche). En haut à droite, l’angle est obtus (124°) et en bas à droite, il est aigu (56°).',
+        renderSVG: (showProof) => {
+          // Aligné exactement sur le quadrillage 20px !
+          const pts = [[100, 60], [200, 60], [280, 180], [100, 180]];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un trapèze rectangle posé sur un quadrillage, possédant deux angles droits à gauche">
+              ${GeoMath.svgGridDefs('g9', 20)}
+              <rect width="380" height="250" fill="url(#g9)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#e0f2fe" stroke="#0c4a6e" stroke-width="3.6" stroke-linejoin="round"/>
+              ${showProof ? `<g class="proof-overlay">
+                ${GeoMath.svgRightAngle(pts[0], pts[3], pts[1], 16, '#059669', 'rgba(16,185,129,0.28)')}
+                ${GeoMath.svgRightAngle(pts[3], pts[0], pts[2], 16, '#059669', 'rgba(16,185,129,0.28)')}
+                ${GeoMath.svgInteriorArc(pts, 1, 22, 'rgba(249,115,22,0.3)', '#ea580c', 2.2)}
+                ${GeoMath.svgInteriorArc(pts, 2, 24, 'rgba(59,130,246,0.28)', '#2563eb', 2.2)}
+                <text x="190" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">obtus</text>
+                <text x="234" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">aigu</text>
+                <text x="128" y="88" font-size="11" font-weight="800" fill="#047857">90°</text>
+                <text x="128" y="162" font-size="11" font-weight="800" fill="#047857">90°</text>
+                <rect x="94" y="210" width="192" height="26" rx="13" fill="#059669"/>
+                <text x="190" y="227" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">2 angles droits exactement</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q10',
+        category: 'desc',
+        prompt: 'Qui suis-je\u00A0? Je suis un quadrilatère qui a 4 sommets, aucun angle droit, et mes côtés opposés sont égaux deux à deux (mes côtés voisins n’ont pas la même longueur).',
+        legend: '',
+        hint: 'Élimine d’abord les figures qui ont 4 angles droits, puis celle qui a 4 côtés tous égaux\u00A0!',
+        choices: ['Un parallélogramme', 'Un rectangle', 'Un carré', 'Un losange'],
+        answer: 'Un parallélogramme',
+        explanation: 'Bravo\u00A0! C’est un parallélogramme (non rectangle et non losange)\u00A0: côtés opposés parallèles et égaux deux à deux, sans angle droit.',
+        renderSVG: (showProof) => {
+          if (!showProof) {
+            return `
+              <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Carte mystère à deviner">
+                ${GeoMath.svgGridDefs('g10a')}
+                <rect width="380" height="250" fill="url(#g10a)" rx="12"/>
+                <rect x="95" y="34" width="190" height="182" rx="22" fill="#ede9fe" stroke="#7c3aed" stroke-width="3.5" stroke-dasharray="10 7"/>
+                <text x="190" y="135" text-anchor="middle" font-size="88" font-weight="700" fill="#6d28d9" font-family="Fredoka,sans-serif">?</text>
+                <text x="190" y="182" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4c1d95">Figure mystère</text>
+              </svg>`;
+          }
+          // Parallélogramme exact : base=180, côté incliné=107.7 (dx=40, dy=100)
+          const pts = [[120, 74], [300, 74], [260, 174], [80, 174]];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Parallélogramme révélé avec ses côtés opposés égaux et parallèles">
+              ${GeoMath.svgGridDefs('g10b')}
+              <rect width="380" height="250" fill="url(#g10b)" rx="12"/>
+              <g class="proof-overlay">
+                <polygon points="${GeoMath.ptsStr(pts)}" fill="#ede9fe" stroke="#5b21b6" stroke-width="3.5" stroke-linejoin="round"/>
+                ${GeoMath.svgTicks(pts[0], pts[1], 2, '#5b21b6', 7)}
+                ${GeoMath.svgTicks(pts[2], pts[3], 2, '#5b21b6', 7)}
+                ${GeoMath.svgTicks(pts[1], pts[2], 1, '#059669', 7)}
+                ${GeoMath.svgTicks(pts[3], pts[0], 1, '#059669', 7)}
+                ${GeoMath.svgParallelArrows(pts[0], pts[1], 2, '#7c3aed', 6.5, 0.25)}
+                ${GeoMath.svgParallelArrows(pts[3], pts[2], 2, '#7c3aed', 6.5, 0.75)}
+                <rect x="85" y="206" width="210" height="28" rx="14" fill="#059669"/>
+                <text x="190" y="224" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">Un parallélogramme</text>
+              </g>
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q11',
+        category: 'desc',
+        prompt: 'Observe bien les trois angles de ce triangle rectangle. Lesquels contient-il\u00A0?',
+        legend: 'Astuce\u00A0: Le quadrillage t’aide à repérer un angle droit.',
+        hint: 'Vérifie le coin en bas à gauche sur le quadrillage, puis regarde si les deux autres coins sont plus fermés que 90°.',
+        choices: [
+          '1 angle droit et 2 angles aigus',
+          '3 angles aigus',
+          '1 angle obtus et 2 angles aigus',
+          '2 angles droits et 1 angle aigu'
+        ],
+        answer: '1 angle droit et 2 angles aigus',
+        explanation: 'Exact\u00A0! Ce triangle rectangle a 1 angle droit (90°) et 2 angles aigus (53° et 37°). La somme vaut 90° + 53° + 37° = 180°.',
+        renderSVG: (showProof) => {
+          // Triangle rectangle exact 3-4-5 sur grille 20px : hauteur 120 (6), base 160 (8), hypoténuse 200
+          const pts = [[100, 60], [260, 180], [100, 180]];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un triangle rectangle avec un angle droit en bas à gauche et deux angles aigus">
+              ${GeoMath.svgGridDefs('g11', 20)}
+              <rect width="380" height="250" fill="url(#g11)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#fef3c7" stroke="#92400e" stroke-width="3.6" stroke-linejoin="round"/>
+              ${showProof ? `<g class="proof-overlay">
+                ${GeoMath.svgRightAngle(pts[2], pts[0], pts[1], 16, '#059669', 'rgba(16,185,129,0.28)')}
+                ${GeoMath.svgInteriorArc(pts, 0, 26, 'rgba(59,130,246,0.28)', '#2563eb', 2.2)}
+                ${GeoMath.svgInteriorArc(pts, 1, 28, 'rgba(59,130,246,0.28)', '#2563eb', 2.2)}
+                <text x="128" y="162" font-size="11.5" font-weight="800" fill="#047857">90°</text>
+                <text x="116" y="103" font-size="11" font-weight="800" fill="#1d4ed8">53°</text>
+                <text x="210" y="170" font-size="11" font-weight="800" fill="#1d4ed8">37°</text>
+                <rect x="85" y="210" width="210" height="26" rx="13" fill="#059669"/>
+                <text x="190" y="227" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">90° + 53° + 37° = 180°</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+
+      /* ========= POLYGONES : POLYGONE, CONVEXE, NON CONVEXE (6 Q) ========= */
+      {
+        id: 'Q12',
+        category: 'polygones',
+        prompt: 'Un polygone est une figure plane fermée formée uniquement de segments de droite. Laquelle de ces figures est un polygone\u00A0?',
+        legend: '',
+        hint: 'Vérifie deux règles\u00A0: 1) la figure doit être complètement fermée, 2) aucune ligne courbe\u00A0!',
+        preserveOrder: true,
+        choices: ['La figure A', 'La figure B', 'La figure C', 'La figure D'],
+        answer: 'La figure C',
+        explanation: 'Seule la figure C est un polygone. A est ouverte, tandis que B et D contiennent des lignes courbes.',
+        renderSVG: (showProof) => {
+          const pent = [[78, 184], [148, 166], [170, 212], [122, 244], [68, 224]];
+          const ok = (x, y) => showProof ? `<g class="proof-overlay"><circle cx="${x}" cy="${y}" r="12" fill="#059669"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">✓</text></g>` : '';
+          const bad = (x, y, lbl) => showProof ? `<g class="proof-overlay"><circle cx="${x}" cy="${y}" r="12" fill="#e11d48"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">✗</text><text x="${x - 84}" y="${y + 88}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#be123c">${lbl}</text></g>` : '';
+          return `
+            <svg viewBox="0 0 460 280" class="w-full h-auto max-h-[270px]" role="img" aria-label="Quatre figures : A est ouverte, B est un ovale courbe, C est un pentagone fermé à côtés droits, D est un demi-cercle">
+              <!-- A : figure ouverte -->
+              <rect x="18" y="16" width="206" height="118" rx="16" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.5"/>
+              <circle cx="40" cy="38" r="13" fill="#059669"/><text x="40" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">A</text>
+              <polyline points="168,48 92,48 78,100 156,104" fill="none" stroke="#334155" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="168" cy="48" r="4.5" fill="#e11d48"/>
+              <circle cx="156" cy="104" r="4.5" fill="#e11d48"/>
+              ${bad(204, 38, 'Ouverte\u00A0!')}
+
+              <!-- B : ovale courbe -->
+              <rect x="236" y="16" width="206" height="118" rx="16" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.5"/>
+              <circle cx="258" cy="38" r="13" fill="#059669"/><text x="258" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">B</text>
+              <ellipse cx="342" cy="76" rx="54" ry="32" fill="#e0e7ff" stroke="#312e81" stroke-width="3.2"/>
+              ${bad(422, 38, 'Courbe\u00A0!')}
+
+              <!-- C : VRAI polygone convexe fermé -->
+              <rect x="18" y="146" width="206" height="118" rx="16" fill="${showProof ? '#ecfdf5' : '#f8fafc'}" stroke="${showProof ? '#059669' : '#cbd5e1'}" stroke-width="${showProof ? 3.5 : 2.5}"/>
+              <circle cx="40" cy="168" r="13" fill="#059669"/><text x="40" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">C</text>
+              <polygon points="${GeoMath.ptsStr(pent)}" fill="#a7f3d0" stroke="#065f46" stroke-width="3.2" stroke-linejoin="round"/>
+              ${ok(204, 168)}
+
+              <!-- D : demi-cercle (1 segment + 1 courbe) -->
+              <rect x="236" y="146" width="206" height="118" rx="16" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.5"/>
+              <circle cx="258" cy="168" r="13" fill="#059669"/><text x="258" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">D</text>
+              <path d="M 288 222 A 52 52 0 0 1 392 222 Z" fill="#fef3c7" stroke="#92400e" stroke-width="3.2" stroke-linejoin="round"/>
+              ${bad(422, 168, '1 ligne courbe\u00A0!')}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q13',
+        category: 'polygones',
+        prompt: 'Comment classe-t-on ce polygone en forme de flèche\u00A0?',
+        legend: '',
+        hint: 'Cherche s’il possède un «\u00A0creux\u00A0» (un coin pointé vers l’intérieur de la figure).',
+        choices: ['Polygone non convexe', 'Polygone convexe', 'Cercle', 'Ce n’est pas un polygone'],
+        answer: 'Polygone non convexe',
+        explanation: 'C’est un polygone non convexe\u00A0: il a un creux avec un angle intérieur de 248°, ce qui est plus grand que 180°.',
+        renderSVG: (showProof) => {
+          // Chevron CW exact : angle intérieur en C(190,148) = 248.1° (> 180°)
+          const pts = [[190, 38], [285, 212], [190, 148], [95, 212]];
+          const ang = Math.round(GeoMath.interiorAngleInfo(pts, 2).deg);
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un polygone en forme de chevron présentant un creux intérieur de plus de 180 degrés">
+              ${GeoMath.svgGridDefs('g13')}
+              <rect width="380" height="250" fill="url(#g13)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#ffe4e6" stroke="#9f1239" stroke-width="3.5" stroke-linejoin="round"/>
+              ${showProof ? `<g class="proof-overlay">
+                ${GeoMath.svgInteriorArc(pts, 2, 24, 'rgba(225,29,72,0.34)', '#e11d48', 2.6)}
+                <line x1="95" y1="212" x2="285" y2="212" stroke="#d97706" stroke-width="2.6" stroke-dasharray="6 5"/>
+                <text x="190" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">${ang}° &gt; 180°</text>
+                <rect x="85" y="218" width="210" height="24" rx="12" fill="#e11d48"/>
+                <text x="190" y="234" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Angle rentrant → non convexe</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q14',
+        category: 'polygones',
+        prompt: 'Observe attentivement ce pentagone. Est-il convexe ou non convexe\u00A0?',
+        legend: '',
+        hint: 'Imagine tendre un élastique bien serré autour de ses 5 pointes\u00A0: épouse-t-il parfaitement chaque côté sans laisser de creux\u00A0?',
+        choices: ['Polygone convexe', 'Polygone non convexe', 'Non-polygone', 'Quadrilatère'],
+        answer: 'Polygone convexe',
+        explanation: 'C’est un polygone convexe\u00A0: tous ses 5 angles intérieurs sont plus petits que 180°, il n’y a aucun creux.',
+        renderSVG: (showProof) => {
+          const pts = [[120, 62], [238, 42], [298, 128], [230, 208], [94, 174]];
+          const arcs = showProof ? pts.map((_, i) => GeoMath.svgInteriorArc(pts, i, 18, 'rgba(16,185,129,0.28)', '#059669', 2)).join('') : '';
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un pentagone irrégulier strictement convexe sans aucun creux">
+              ${GeoMath.svgGridDefs('g14')}
+              <rect width="380" height="250" fill="url(#g14)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#d1fae5" stroke="#065f46" stroke-width="3.5" stroke-linejoin="round"/>
+              ${arcs}
+              ${showProof ? `<g class="proof-overlay">
+                <rect x="78" y="218" width="224" height="24" rx="12" fill="#059669"/>
+                <text x="190" y="234" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Tous les angles sont &lt; 180°</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q15',
+        category: 'polygones',
+        prompt: 'Trouve l’intrus\u00A0! Parmi ces quatre polygones, lequel est non convexe\u00A0?',
+        legend: '',
+        hint: 'Un seul polygone possède un coin enfoncé vers l’intérieur de sa forme.',
+        preserveOrder: true,
+        choices: ['La figure A', 'La figure B', 'La figure C', 'La figure D'],
+        answer: 'La figure C',
+        explanation: 'La figure C (en forme de L) est non convexe, car son coin rentrant mesure 270°. A, B et D sont tous des polygones convexes.',
+        renderSVG: (showProof) => {
+          const rectA = GeoMath.rotatePts([[76, 52], [166, 52], [166, 98], [76, 98]], 121, 75, -10);
+          const triB = [[340, 38], [386, 112], [294, 112]];
+          const lShapeC = [[76, 162], [114, 162], [114, 212], [168, 212], [168, 248], [76, 248]];
+          const rhombusD = [[340, 164], [392, 204], [340, 244], [288, 204]];
+          return `
+            <svg viewBox="0 0 460 280" class="w-full h-auto max-h-[270px]" role="img" aria-label="Quatre polygones : A rectangle convexe, B triangle convexe, C forme de L non convexe, D losange convexe">
+              <!-- A -->
+              <rect x="18" y="16" width="206" height="118" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+              <circle cx="40" cy="38" r="13" fill="#4f46e5"/><text x="40" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">A</text>
+              <polygon points="${GeoMath.ptsStr(rectA)}" fill="#e0e7ff" stroke="#312e81" stroke-width="3" stroke-linejoin="round"/>
+              <!-- B -->
+              <rect x="236" y="16" width="206" height="118" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+              <circle cx="258" cy="38" r="13" fill="#4f46e5"/><text x="258" y="43" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">B</text>
+              <polygon points="${GeoMath.ptsStr(triB)}" fill="#fef3c7" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+              <!-- C : L-shape non convexe ! -->
+              <rect x="18" y="146" width="206" height="118" rx="16" fill="${showProof ? '#ecfdf5' : '#f8fafc'}" stroke="${showProof ? '#059669' : '#cbd5e1'}" stroke-width="${showProof ? 3.5 : 2.5}"/>
+              <circle cx="40" cy="168" r="13" fill="#4f46e5"/><text x="40" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">C</text>
+              <polygon points="${GeoMath.ptsStr(lShapeC)}" fill="#ffe4e6" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+              ${showProof ? `<g class="proof-overlay">
+                ${GeoMath.svgInteriorArc(lShapeC, 2, 16, 'rgba(225,29,72,0.38)', '#e11d48', 2.4)}
+                <text x="148" y="196" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">270°</text>
+                <circle cx="204" cy="168" r="12" fill="#059669"/><text x="204" y="172.5" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">✓</text>
+              </g>` : ''}
+              <!-- D -->
+              <rect x="236" y="146" width="206" height="118" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+              <circle cx="258" cy="168" r="13" fill="#4f46e5"/><text x="258" y="173" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">D</text>
+              <polygon points="${GeoMath.ptsStr(rhombusD)}" fill="#d1fae5" stroke="#065f46" stroke-width="3" stroke-linejoin="round"/>
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q16',
+        category: 'polygones',
+        prompt: 'Combien de ces 5 figures du coffre royal sont des polygones convexes\u00A0?',
+        legend: '',
+        hint: 'Attention au piège\u00A0! Vérifie d’abord si chaque figure est vraiment un polygone, puis élimine celles qui ont des creux.',
+        preserveOrder: true,
+        choices: ['1 polygone convexe', '2 polygones convexes', '3 polygones convexes', '4 polygones convexes'],
+        answer: '2 polygones convexes',
+        explanation: 'Il y a exactement 2 polygones convexes\u00A0: 1 (triangle) et 3 (trapèze). Les figures 2 et 4 sont non convexes, et la 5 (cercle) n’est pas un polygone\u00A0!',
+        renderSVG: (showProof) => {
+          // Tuile 1 (convexe) : triangle
+          const f1 = [[92, 34], [134, 110], [50, 110]];
+          // Tuile 2 (non convexe) : étoile à 4 pointes
+          const f2 = [[250, 30], [264, 62], [296, 76], [264, 90], [250, 122], [236, 90], [204, 76], [236, 62]];
+          // Tuile 3 (convexe) : trapèze isocèle
+          const f3 = [[386, 48], [430, 48], [452, 106], [364, 106]];
+          // Tuile 4 (non convexe) : forme de T
+          const f4 = [[126, 174], [212, 174], [212, 198], [182, 198], [182, 246], [156, 246], [156, 198], [126, 198]];
+          // Tuile 5 (pas un polygone) : cercle
+          const mark = (ok, x, y, txt, tx, ty) => showProof ? `<g class="proof-overlay">
+            <circle cx="${x}" cy="${y}" r="11" fill="${ok ? '#059669' : '#e11d48'}"/>
+            <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${ok ? '✓' : '✗'}</text>
+            <text x="${tx}" y="${ty}" text-anchor="middle" font-size="10" font-weight="800" fill="${ok ? '#047857' : '#be123c'}">${txt}</text>
+          </g>` : '';
+          return `
+            <svg viewBox="0 0 500 284" class="w-full h-auto max-h-[275px]" role="img" aria-label="Cinq figures : 1 triangle convexe, 2 étoile non convexe, 3 trapèze convexe, 4 T non convexe, 5 cercle non-polygone">
+              <!-- 1 : Triangle convexe -->
+              <rect x="19" y="14" width="146" height="122" rx="14" fill="${showProof ? '#ecfdf5' : '#f8fafc'}" stroke="${showProof ? '#059669' : '#cbd5e1'}" stroke-width="${showProof ? 3 : 2.2}"/>
+              <circle cx="38" cy="33" r="11" fill="#4f46e5"/><text x="38" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">1</text>
+              <polygon points="${GeoMath.ptsStr(f1)}" fill="#fef3c7" stroke="#92400e" stroke-width="2.8" stroke-linejoin="round"/>
+              ${mark(true, 146, 33, 'convexe', 92, 128)}
+
+              <!-- 2 : Étoile non convexe -->
+              <rect x="177" y="14" width="146" height="122" rx="14" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.2"/>
+              <circle cx="196" cy="33" r="11" fill="#4f46e5"/><text x="196" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">2</text>
+              <polygon points="${GeoMath.ptsStr(f2)}" fill="#ffe4e6" stroke="#9f1239" stroke-width="2.8" stroke-linejoin="round"/>
+              ${mark(false, 304, 33, 'non convexe', 250, 128)}
+
+              <!-- 3 : Trapèze convexe -->
+              <rect x="335" y="14" width="146" height="122" rx="14" fill="${showProof ? '#ecfdf5' : '#f8fafc'}" stroke="${showProof ? '#059669' : '#cbd5e1'}" stroke-width="${showProof ? 3 : 2.2}"/>
+              <circle cx="354" cy="33" r="11" fill="#4f46e5"/><text x="354" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">3</text>
+              <polygon points="${GeoMath.ptsStr(f3)}" fill="#d1fae5" stroke="#065f46" stroke-width="2.8" stroke-linejoin="round"/>
+              ${mark(true, 462, 33, 'convexe', 408, 128)}
+
+              <!-- 4 : T non convexe -->
+              <rect x="96" y="148" width="146" height="122" rx="14" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.2"/>
+              <circle cx="115" cy="167" r="11" fill="#4f46e5"/><text x="115" y="171" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">4</text>
+              <polygon points="${GeoMath.ptsStr(f4)}" fill="#e0e7ff" stroke="#312e81" stroke-width="2.8" stroke-linejoin="round"/>
+              ${mark(false, 223, 167, 'non convexe', 169, 263)}
+
+              <!-- 5 : Cercle (pas un polygone) -->
+              <rect x="258" y="148" width="146" height="122" rx="14" fill="#f8fafc" stroke="${showProof ? '#fecdd3' : '#cbd5e1'}" stroke-width="2.2"/>
+              <circle cx="277" cy="167" r="11" fill="#4f46e5"/><text x="277" y="171" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">5</text>
+              <circle cx="331" cy="210" r="34" fill="#fce7f3" stroke="#be185d" stroke-width="2.8"/>
+              ${mark(false, 385, 167, 'pas un polygone', 331, 263)}
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q17',
+        category: 'polygones',
+        prompt: 'Observe le segment doré pointillé qui relie deux points intérieurs de ce polygone. Que prouve-t-il\u00A0?',
+        legend: '',
+        hint: 'Dans un polygone convexe, tout segment reliant deux de ses points doit rester entièrement à l’intérieur.',
+        choices: ['Ce polygone est non convexe', 'Ce polygone est convexe', 'C’est un triangle rectangle', 'C’est un cercle'],
+        answer: 'Ce polygone est non convexe',
+        explanation: 'Comme une partie du segment sort à l’extérieur dans le creux, cela prouve mathématiquement que ce polygone est non convexe\u00A0!',
+        renderSVG: (showProof) => {
+          const pts = [[90, 48], [146, 48], [146, 150], [234, 150], [234, 48], [290, 48], [290, 206], [90, 206]];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un polygone en forme de U avec un segment pointillé reliant ses deux bras et traversant l'extérieur">
+              ${GeoMath.svgGridDefs('g17')}
+              <rect width="380" height="250" fill="url(#g17)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#e0e7ff" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Segment test sortant à l'extérieur -->
+              <line x1="118" y1="90" x2="262" y2="90" stroke="#d97706" stroke-width="3.6" stroke-dasharray="8 6"/>
+              ${showProof ? `<line x1="146" y1="90" x2="234" y2="90" stroke="#e11d48" stroke-width="4.5" class="proof-overlay"/>` : ''}
+              <circle cx="118" cy="90" r="6" fill="#d97706" stroke="#fff" stroke-width="2"/>
+              <circle cx="262" cy="90" r="6" fill="#d97706" stroke="#fff" stroke-width="2"/>
+              ${showProof ? `<g class="proof-overlay">
+                <text x="190" y="79" text-anchor="middle" font-size="11.5" font-weight="800" fill="#be123c">sort à l’extérieur\u00A0!</text>
+                ${GeoMath.svgInteriorArc(pts, 2, 18, 'rgba(225,29,72,0.32)', '#e11d48', 2.2)}
+                ${GeoMath.svgInteriorArc(pts, 3, 18, 'rgba(225,29,72,0.32)', '#e11d48', 2.2)}
+                <rect x="88" y="216" width="204" height="24" rx="12" fill="#e11d48"/>
+                <text x="190" y="232" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Polygone non convexe</text>
+              </g>` : ''}
+            </svg>`;
+        }
+      },
+
+      /* ===== DROITES PARALLÈLES & PERPENDICULAIRES (EXACTEMENT 3 QUESTIONS) ===== */
+      {
+        id: 'Q18',
+        category: 'droites',
+        prompt: 'Observe les droites d₁ et d₂ alignées exactement sur le quadrillage. Quelle affirmation est vraie\u00A0?',
+        legend: 'Note\u00A0: Les flèches aux extrémités montrent que les droites continuent à l’infini.',
+        hint: 'Imagine deux rails de train qui suivent exactement la même pente (1 carré vers le haut pour 3 carrés vers la droite)\u00A0: vont-ils se croiser\u00A0?',
+        choices: ['Elles sont parallèles', 'Elles sont perpendiculaires', 'Elles forment un angle droit', 'Elles forment un triangle'],
+        answer: 'Elles sont parallèles',
+        explanation: 'Les droites d₁ et d₂ sont parallèles (d₁ // d₂)\u00A0: elles gardent exactement la même distance (4 carrés verticaux d’écart) et ne se croiseront jamais\u00A0!',
+        renderSVG: (showProof) => {
+          // Pente rigoureusement identique = -1/3 (dy=-100 pour dx=300), écart vertical exact = 80px (4 carrés)
+          const d1a = [40, 140], d1b = [340, 40];
+          const d2a = [40, 220], d2b = [340, 120];
+          // Segment perpendiculaire exact pour prouver l'écart constant (vecteur perp unitaire = [1/sqrt(10), 3/sqrt(10)])
+          const perpDist = 80 * 3 / Math.sqrt(10); // ~75.89px
+          const uPx = 1 / Math.sqrt(10), uPy = 3 / Math.sqrt(10);
+          const s1a = [130, 110], s1b = [130 + uPx * perpDist, 110 + uPy * perpDist];
+          const s2a = [250, 70],  s2b = [250 + uPx * perpDist, 70 + uPy * perpDist];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Deux droites d1 et d2 strictement parallèles sur un quadrillage">
+              ${GeoMath.svgGridDefs('g18', 20)}
+              <rect width="380" height="250" fill="url(#g18)" rx="12"/>
+              ${showProof ? `<g class="proof-overlay">
+                <line x1="${GeoMath.fmt(s1a[0])}" y1="${GeoMath.fmt(s1a[1])}" x2="${GeoMath.fmt(s1b[0])}" y2="${GeoMath.fmt(s1b[1])}" stroke="#059669" stroke-width="2.4" stroke-dasharray="5 4"/>
+                <line x1="${GeoMath.fmt(s2a[0])}" y1="${GeoMath.fmt(s2a[1])}" x2="${GeoMath.fmt(s2b[0])}" y2="${GeoMath.fmt(s2b[1])}" stroke="#059669" stroke-width="2.4" stroke-dasharray="5 4"/>
+                ${GeoMath.svgRightAngle(s1a, d1b, s1b, 10, '#059669', 'rgba(16,185,129,0.22)')}
+                ${GeoMath.svgRightAngle(s2a, d1b, s2b, 10, '#059669', 'rgba(16,185,129,0.22)')}
+                ${GeoMath.svgParallelArrows(d1a, d1b, 2, '#059669', 7, 0.34)}
+                ${GeoMath.svgParallelArrows(d2a, d2b, 2, '#059669', 7, 0.34)}
+                <rect x="115" y="216" width="150" height="24" rx="12" fill="#059669"/>
+                <text x="190" y="232" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">d₁ // d₂ (même écart)</text>
+              </g>` : ''}
+              ${GeoMath.svgInfiniteLine(d1a, d1b, '#1d4ed8', 3.6)}
+              ${GeoMath.svgInfiniteLine(d2a, d2b, '#be123c', 3.6)}
+              <text x="35" y="122" font-size="15" font-weight="800" fill="#1d4ed8">d₁</text>
+              <text x="35" y="202" font-size="15" font-weight="800" fill="#be123c">d₂</text>
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q19',
+        category: 'droites',
+        prompt: 'Observe les droites d₁ et d₂ ainsi que le symbole doré à leur point de croisement. Comment appelle-t-on ces deux droites\u00A0?',
+        legend: 'Légende\u00A0: ∟ = angle droit (90°)',
+        hint: 'Deux droites qui se croisent en formant un angle droit (90°) portent un nom bien précis.',
+        choices: ['Des droites perpendiculaires', 'Des droites parallèles', 'Des lignes courbes', 'Des polygones convexes'],
+        answer: 'Des droites perpendiculaires',
+        explanation: 'Ce sont des droites perpendiculaires (d₁ ⊥ d₂)\u00A0: elles se croisent en formant quatre angles droits de 90°\u00A0!',
+        renderSVG: (showProof) => {
+          // Intersection exacte en O(180, 140) : produit scalaire = 240*100 + (-120)*200 = 0 (90.000° !)
+          const O = [180, 140];
+          const d1a = [60, 200], d1b = [300, 80];
+          const d2a = [130, 40], d2b = [230, 240];
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Deux droites d1 et d2 se croisant exactement à angle droit de 90 degrés">
+              ${GeoMath.svgGridDefs('g19', 20)}
+              <rect width="380" height="250" fill="url(#g19)" rx="12"/>
+              ${GeoMath.svgRightAngle(O, d1b, d2a, 18, '#d97706', 'rgba(245,158,11,0.32)')}
+              ${showProof ? `<g class="proof-overlay">
+                ${GeoMath.svgRightAngle(O, d2a, d1a, 16, '#059669', 'rgba(16,185,129,0.22)')}
+                ${GeoMath.svgRightAngle(O, d1a, d2b, 16, '#059669', 'rgba(16,185,129,0.22)')}
+                ${GeoMath.svgRightAngle(O, d2b, d1b, 16, '#059669', 'rgba(16,185,129,0.22)')}
+                <rect x="106" y="216" width="168" height="25" rx="12.5" fill="#059669"/>
+                <text x="190" y="232" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">d₁ ⊥ d₂ (4 angles de 90°)</text>
+              </g>` : ''}
+              ${GeoMath.svgInfiniteLine(d1a, d1b, '#4338ca', 3.6)}
+              ${GeoMath.svgInfiniteLine(d2a, d2b, '#be123c', 3.6)}
+              <circle cx="${O[0]}" cy="${O[1]}" r="4.5" fill="#0f172a"/>
+              <text x="312" y="76" font-size="15" font-weight="800" fill="#4338ca">d₁</text>
+              <text x="145" y="42" font-size="15" font-weight="800" fill="#be123c">d₂</text>
+            </svg>`;
+        }
+      },
+      {
+        id: 'Q20',
+        category: 'droites',
+        prompt: 'Observe le rectangle ABCD. Parmi les paires suivantes, laquelle est formée de deux segments parallèles\u00A0?',
+        legend: 'Légende\u00A0: Les 4 coins du rectangle ABCD forment des angles droits (90°).',
+        hint: 'Cherche deux côtés opposés qui n’ont aucun sommet en commun (ils ne se touchent jamais).',
+        choices: ['Les segments AB et DC', 'Les segments AB et BC', 'Les segments AD et DC', 'Les segments BC et DC'],
+        answer: 'Les segments AB et DC',
+        explanation: 'Dans le rectangle ABCD, AB et DC sont parallèles (AB // DC). Les 3 autres paires se rencontrent à un coin à 90°\u00A0: elles sont donc perpendiculaires\u00A0!',
+        renderSVG: (showProof) => {
+          const A = [100, 60], B = [280, 60], C = [280, 180], D = [100, 180];
+          const pts = [A, B, C, D];
+          let angles = '';
+          for (let i = 0; i < 4; i++) {
+            angles += GeoMath.svgRightAngle(pts[i], pts[(i + 3) % 4], pts[(i + 1) % 4], 14, '#64748b', 'rgba(100,116,139,0.14)');
+          }
+          return `
+            <svg viewBox="0 0 380 250" class="w-full h-auto max-h-[260px]" role="img" aria-label="Un rectangle nommé ABCD sur quadrillage avec quatre angles droits">
+              ${GeoMath.svgGridDefs('g20', 20)}
+              <rect width="380" height="250" fill="url(#g20)" rx="12"/>
+              <polygon points="${GeoMath.ptsStr(pts)}" fill="#eef2ff" stroke="#312e81" stroke-width="3.2" stroke-linejoin="round"/>
+              ${angles}
+              ${showProof ? `<g class="proof-overlay">
+                <line x1="100" y1="60" x2="280" y2="60" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+                <line x1="100" y1="180" x2="280" y2="180" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+                ${GeoMath.svgParallelArrows(A, B, 2, '#059669', 7.5, 0.5)}
+                ${GeoMath.svgParallelArrows(D, C, 2, '#059669', 7.5, 0.5)}
+                <rect x="115" y="214" width="150" height="25" rx="12.5" fill="#059669"/>
+                <text x="190" y="230" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">AB // DC (parallèles)</text>
+              </g>` : ''}
+              <!-- Étiquettes des sommets bien espacées -->
+              <circle cx="100" cy="60" r="4.5" fill="#312e81"/><text x="80" y="54" font-size="16" font-weight="800" fill="#1e1b4b">A</text>
+              <circle cx="280" cy="60" r="4.5" fill="#312e81"/><text x="292" y="54" font-size="16" font-weight="800" fill="#1e1b4b">B</text>
+              <circle cx="280" cy="180" r="4.5" fill="#312e81"/><text x="292" y="196" font-size="16" font-weight="800" fill="#1e1b4b">C</text>
+              <circle cx="100" cy="180" r="4.5" fill="#312e81"/><text x="80" y="196" font-size="16" font-weight="800" fill="#1e1b4b">D</text>
+            </svg>`;
+        }
+      }
+    ];
+
+    /* -------------------------------------------------------------------
+       5. UTILITAIRE DE MÉLANGE (Fisher-Yates)
+       ------------------------------------------------------------------- */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* -------------------------------------------------------------------
+       6. GÉNÉRATEUR DU CIEL ÉTOILÉ
+       ------------------------------------------------------------------- */
+    function createStars() {
+      const layer = document.getElementById('stars-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 38; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = 2 + Math.random() * 4;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 88}%`;
+        star.style.setProperty('--dur', `${2.6 + Math.random() * 4.5}s`);
+        star.style.setProperty('--delay', `${Math.random() * 4}s`);
+        layer.appendChild(star);
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       7. CONTRÔLEUR PRINCIPAL DU JEU (Anti-double-clic & 0 crash)
+       ------------------------------------------------------------------- */
+    const Game = (() => {
+      const state = {
+        index: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        locked: false,
+        answered: false,
+        currentChoices: [],
+        history: [], // { question, picked, isCorrect }
+        screen: 'start'
+      };
+
+      // Cache des éléments DOM
+      const el = {
+        screenStart: document.getElementById('screen-start'),
+        screenQuiz: document.getElementById('screen-quiz'),
+        screenEnd: document.getElementById('screen-end'),
+        questionCard: document.getElementById('question-card'),
+        progressLabel: document.getElementById('hud-progress-label'),
+        percentLabel: document.getElementById('hud-percent-label'),
+        progressBar: document.getElementById('hud-progress-bar'),
+        score: document.getElementById('hud-score'),
+        streak: document.getElementById('hud-streak'),
+        iconSound: document.getElementById('icon-sound'),
+        catBadge: document.getElementById('q-category-badge'),
+        visual: document.getElementById('q-visual'),
+        legendText: document.getElementById('q-legend-text'),
+        prompt: document.getElementById('q-prompt'),
+        hintBtn: document.getElementById('btn-hint'),
+        hintBox: document.getElementById('hint-box'),
+        hintText: document.getElementById('hint-text'),
+        choicesGrid: document.getElementById('choices-grid'),
+        feedbackBox: document.getElementById('feedback-box'),
+        feedbackIcon: document.getElementById('feedback-icon'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        feedbackExplanation: document.getElementById('feedback-explanation'),
+        nextBtn: document.getElementById('btn-next'),
+        nextLabel: document.getElementById('btn-next-label'),
+        mascotMini: document.getElementById('mascot-mini'),
+        mascotBubble: document.getElementById('mascot-bubble'),
+        modal: document.getElementById('restart-modal')
+      };
+
+      const encouragingRight = [
+        'Bravo, jeune mage\u00A0!',
+        'Magnifique déduction\u00A0!',
+        'Quel œil de hibou\u00A0!',
+        'Exactement\u00A0! Continue comme ça\u00A0!',
+        'Travail royal\u00A0!'
+      ];
+
+      const encouragingWrong = [
+        'Presque\u00A0! Regarde la preuve.',
+        'Bonne tentative\u00A0! Lis bien l’explication.',
+        'Ne lâche pas, tu apprends vite\u00A0!'
+      ];
+
+      function showScreen(name) {
+        state.screen = name;
+        el.screenStart.classList.toggle('hidden', name !== 'start');
+        el.screenQuiz.classList.toggle('hidden', name !== 'quiz');
+        el.screenQuiz.classList.toggle('flex', name === 'quiz');
+        el.screenEnd.classList.toggle('hidden', name !== 'end');
+        el.screenEnd.classList.toggle('flex', name === 'end');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setMascot(mood, text) {
+        el.mascotMini.classList.remove('mascot-happy', 'mascot-sad');
+        // Force reflow pour relancer l'animation proprement
+        void el.mascotMini.offsetWidth;
+        if (mood === 'happy') el.mascotMini.classList.add('mascot-happy');
+        if (mood === 'sad') el.mascotMini.classList.add('mascot-sad');
+        if (text) el.mascotBubble.textContent = text;
+      }
+
+      function updateHUD() {
+        const total = QUESTIONS.length;
+        const current = Math.min(state.index + 1, total);
+        const pct = Math.round((current / total) * 100);
+        el.progressLabel.textContent = `Question ${current} / ${total}`;
+        el.percentLabel.textContent = `${pct}\u00A0%`;
+        el.progressBar.style.width = `${pct}%`;
+        el.score.textContent = String(state.score);
+        el.streak.textContent = String(state.streak);
+      }
+
+      function renderQuestion() {
+        const q = QUESTIONS[state.index];
+        if (!q) return;
+
+        state.locked = false;
+        state.answered = false;
+        state.currentChoices = q.preserveOrder ? [...q.choices] : shuffleArray(q.choices);
+
+        // Réanimation de la carte
+        el.questionCard.classList.remove('animate-pop', 'animate-shake');
+        void el.questionCard.offsetWidth;
+        el.questionCard.classList.add('animate-pop');
+
+        // Catégorie
+        const cat = CATEGORIES[q.category];
+        el.catBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold border-2 ${cat.cls}`;
+        el.catBadge.textContent = `${cat.icon} ${cat.label}`;
+
+        // Visuel initial (sans la preuve avant de répondre)
+        el.visual.innerHTML = q.renderSVG(false);
+
+        // Légende optionnelle
+        if (q.legend) {
+          el.legendText.textContent = q.legend;
+          el.legendText.classList.remove('hidden');
+        } else {
+          el.legendText.classList.add('hidden');
+        }
+
+        // Texte question & indice
+        el.prompt.textContent = q.prompt;
+        el.hintText.textContent = q.hint;
+        el.hintBox.classList.add('hidden');
+        el.hintBtn.disabled = false;
+        el.hintBtn.classList.remove('opacity-50');
+
+        // Feedback masqué
+        el.feedbackBox.classList.add('hidden');
+        setMascot('idle', 'Observe bien la figure\u00A0!');
+
+        // Construction des 4 boutons QCM
+        el.choicesGrid.innerHTML = '';
+        state.currentChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.choice = choiceText;
+          btn.dataset.idx = String(idx);
+          btn.className = 'btn-game btn-choice rounded-2xl px-4 py-3.5 min-h-[58px] text-left font-bold text-sm sm:text-base flex items-center gap-3 w-full';
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-800 font-display font-bold text-sm flex items-center justify-center shrink-0 border border-indigo-200">${idx + 1}</span>
+            <span class="leading-snug flex-1">${choiceText}</span>
+          `;
+          btn.addEventListener('click', () => handleChoice(choiceText, btn));
+          el.choicesGrid.appendChild(btn);
+        });
+
+        // Texte du bouton Suivant
+        el.nextLabel.textContent = (state.index === QUESTIONS.length - 1)
+          ? 'Voir mon résultat'
+          : 'Question suivante';
+
+        updateHUD();
+      }
+
+      function handleChoice(choiceText, clickedBtn) {
+        // Protection absolue contre les doubles-clics et états vides
+        if (state.locked || state.answered || !choiceText) return;
+        state.locked = true;
+        state.answered = true;
+
+        const q = QUESTIONS[state.index];
+        const isCorrect = (choiceText === q.answer);
+
+        state.history.push({ question: q, picked: choiceText, isCorrect });
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          SoundEngine.correct();
+          setMascot('happy', state.streak >= 3 ? `Série de ${state.streak}\u00A0! 🔥` : 'Bravo\u00A0!');
+          // Mini explosion de confettis à chaque série de 3 ou dernière question réussie
+          if (state.streak >= 3 || state.index === QUESTIONS.length - 1) {
+            ConfettiEngine.burst(state.streak >= 5 ? 65 : 38, 0.5, 0.4);
+          }
+        } else {
+          state.streak = 0;
+          SoundEngine.wrong();
+          setMascot('sad', 'Regarde la correction\u00A0!');
+          el.questionCard.classList.remove('animate-pop');
+          void el.questionCard.offsetWidth;
+          el.questionCard.classList.add('animate-shake');
+        }
+
+        // Désactive tous les boutons et applique les styles visuels clairs
+        const allButtons = Array.from(el.choicesGrid.querySelectorAll('button'));
+        allButtons.forEach(btn => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          const numBadge = btn.firstElementChild;
+          if (val === q.answer) {
+            btn.classList.add('is-correct');
+            if (numBadge) numBadge.textContent = '✓';
+          } else if (btn === clickedBtn && !isCorrect) {
+            btn.classList.add('is-wrong');
+            if (numBadge) numBadge.textContent = '✗';
+          } else {
+            btn.classList.add('is-dimmed');
+          }
+        });
+
+        // Désactive le bouton d'indice après validation
+        el.hintBtn.disabled = true;
+        el.hintBtn.classList.add('opacity-50');
+
+        // Affiche la preuve visuelle mathématique animée sur le SVG !
+        el.visual.innerHTML = q.renderSVG(true);
+
+        // Bandeau de rétroaction immédiate
+        el.feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-950', 'bg-rose-50', 'border-rose-400', 'text-rose-950');
+        if (isCorrect) {
+          el.feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950');
+          el.feedbackIcon.textContent = '🎉';
+          el.feedbackTitle.textContent = encouragingRight[Math.floor(Math.random() * encouragingRight.length)];
+        } else {
+          el.feedbackBox.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-950');
+          el.feedbackIcon.textContent = '🧭';
+          el.feedbackTitle.textContent = encouragingWrong[Math.floor(Math.random() * encouragingWrong.length)];
+        }
+        el.feedbackExplanation.textContent = q.explanation;
+
+        updateHUD();
+
+        // Sur petit écran, défile doucement jusqu'à la rétroaction si nécessaire
+        setTimeout(() => {
+          if (window.innerWidth < 1024) {
+            el.feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }, 120);
+      }
+
+      function nextQuestion() {
+        if (!state.answered) return;
+        SoundEngine.click();
+        if (state.index < QUESTIONS.length - 1) {
+          state.index += 1;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        const total = QUESTIONS.length;
+        const pct = Math.round((state.score / total) * 100);
+
+        document.getElementById('end-score').textContent = `${state.score} / ${total}`;
+        document.getElementById('end-percent').textContent = `${pct}\u00A0%`;
+        document.getElementById('end-best-streak').textContent = `${state.bestStreak} 🔥`;
+
+        // Rang magique selon le score
+        let rank, trophy, msg;
+        if (pct === 100) {
+          rank = 'Grand Maître des Polygones';
+          trophy = '👑';
+          msg = 'Score parfait\u00A0! Tu as protégé le royaume sans aucune erreur. Plume te félicite très fort\u00A0!';
+        } else if (pct >= 85) {
+          rank = 'Archimage de la Géométrie';
+          trophy = '🏆';
+          msg = 'Superbe aventure\u00A0! Tu maîtrises presque tous les secrets des figures, des polygones et des droites.';
+        } else if (pct >= 65) {
+          rank = 'Chevalier des Angles';
+          trophy = '🛡️';
+          msg = 'Très beau travail\u00A0! Jette un œil à tes quelques erreurs ci-dessous pour devenir invincible au prochain essai.';
+        } else {
+          rank = 'Apprenti Géomètre';
+          trophy = '✨';
+          msg = 'Bon début d’aventure\u00A0! La géométrie devient facile avec de la pratique. Revois les indices et retente ta chance\u00A0!';
+        }
+
+        document.getElementById('end-rank-badge').textContent = rank;
+        document.getElementById('end-trophy').textContent = trophy;
+        document.getElementById('end-message').textContent = msg;
+
+        // Ventilation par concept PFEQ
+        const breakdownEl = document.getElementById('end-breakdown');
+        breakdownEl.innerHTML = '';
+        Object.keys(CATEGORIES).forEach(catKey => {
+          const cat = CATEGORIES[catKey];
+          const items = state.history.filter(h => h.question.category === catKey);
+          const got = items.filter(h => h.isCorrect).length;
+          const catTotal = items.length || 1;
+          const catPct = Math.round((got / catTotal) * 100);
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col gap-1.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-800 gap-2">
+              <span class="truncate">${cat.icon} ${cat.label}</span>
+              <span class="tabular-nums shrink-0">${got} / ${catTotal}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${cat.bar} rounded-full transition-all duration-500" style="width: ${catPct}%"></div>
+            </div>
+          `;
+          breakdownEl.appendChild(card);
+        });
+
+        // Révision ciblée des erreurs
+        const mistakes = state.history.filter(h => !h.isCorrect);
+        const reviewWrap = document.getElementById('end-review-wrapper');
+        const reviewList = document.getElementById('end-review-list');
+        reviewList.innerHTML = '';
+        if (mistakes.length > 0) {
+          reviewWrap.classList.remove('hidden');
+          mistakes.forEach(m => {
+            const row = document.createElement('div');
+            row.className = 'rounded-xl bg-rose-50/70 border border-rose-200 p-3 text-left flex flex-col gap-1';
+            row.innerHTML = `
+              <div class="text-xs font-extrabold text-rose-700">${m.question.id} • ${CATEGORIES[m.question.category].label}</div>
+              <div class="text-sm font-bold text-slate-900">${m.question.prompt}</div>
+              <div class="text-xs font-bold text-rose-700">Ta réponse\u00A0: <span class="line-through">${m.picked}</span></div>
+              <div class="text-xs font-extrabold text-emerald-800">Bonne réponse\u00A0: ${m.question.answer}</div>
+              <div class="text-xs font-semibold text-slate-700 mt-0.5">${m.question.explanation}</div>
+            `;
+            reviewList.appendChild(row);
+          });
+        } else {
+          reviewWrap.classList.add('hidden');
+        }
+
+        showScreen('end');
+
+        // Grande célébration !
+        SoundEngine.victory();
+        if (pct >= 65) {
+          ConfettiEngine.burst(80, 0.25, 0.35);
+          setTimeout(() => ConfettiEngine.burst(80, 0.75, 0.35), 280);
+          if (pct === 100) {
+            setTimeout(() => ConfettiEngine.burst(110, 0.5, 0.2), 620);
+          }
+        }
+      }
+
+      function resetAndStart() {
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.locked = false;
+        state.answered = false;
+        state.history = [];
+        closeModal();
+        showScreen('quiz');
+        renderQuestion();
+      }
+
+      function openModal() {
+        SoundEngine.click();
+        el.modal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        el.modal.classList.add('hidden');
+      }
+
+      function initEvents() {
+        document.getElementById('btn-start').addEventListener('click', () => {
+          SoundEngine.click();
+          resetAndStart();
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+          const on = SoundEngine.toggle();
+          el.iconSound.textContent = on ? '🔊' : '🔇';
+        });
+
+        document.getElementById('btn-restart-hud').addEventListener('click', openModal);
+        document.getElementById('btn-modal-cancel').addEventListener('click', () => {
+          SoundEngine.click();
+          closeModal();
+        });
+        document.getElementById('btn-modal-confirm').addEventListener('click', () => {
+          SoundEngine.click();
+          resetAndStart();
+        });
+
+        document.getElementById('btn-restart-end').addEventListener('click', () => {
+          SoundEngine.click();
+          resetAndStart();
+        });
+
+        el.hintBtn.addEventListener('click', () => {
+          if (state.answered) return;
+          SoundEngine.hint();
+          el.hintBox.classList.remove('hidden');
+          setMascot('idle', 'Lis bien ce petit indice\u00A0!');
+        });
+
+        el.nextBtn.addEventListener('click', nextQuestion);
+
+        // Fermeture modale au clic extérieur
+        el.modal.addEventListener('click', e => {
+          if (e.target === el.modal) closeModal();
+        });
+
+        // Accessibilité clavier complète
+        document.addEventListener('keydown', e => {
+          if (!el.modal.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeModal();
+            return;
+          }
+          if (state.screen !== 'quiz') return;
+
+          if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+            const idx = Number(e.key) - 1;
+            const btns = el.choicesGrid.querySelectorAll('button');
+            if (btns[idx]) btns[idx].click();
+          } else if (state.answered && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            nextQuestion();
+          } else if (!state.answered && (e.key === 'h' || e.key === 'H')) {
+            el.hintBtn.click();
+          }
+        });
+      }
+
+      /**
+       * Vérification interne de cohérence QA (console uniquement, aucun crash)
+       * Contrôle le nombre exact de questions, la présence de chaque réponse dans les choix
+       * et le compte exact de 3 questions sur les droites parallèles et perpendiculaires.
+       */
+      function runQACheck() {
+        try {
+          if (QUESTIONS.length !== 20) console.warn('[QA] Attendu 20 questions, trouvé :', QUESTIONS.length);
+          const droitesCount = QUESTIONS.filter(q => q.category === 'droites').length;
+          if (droitesCount !== 3) console.warn('[QA] Attendu 3 questions droites // et ⊥, trouvé :', droitesCount);
+          QUESTIONS.forEach(q => {
+            if (!q.choices.includes(q.answer)) {
+              console.error(`[QA] Réponse absente des choix pour ${q.id}`);
+            }
+            if (new Set(q.choices).size !== q.choices.length) {
+              console.error(`[QA] Choix en double détectés pour ${q.id}`);
+            }
+          });
+        } catch (_) {}
+      }
+
+      return {
+        init: () => {
+          createStars();
+          ConfettiEngine.resize();
+          initEvents();
+          runQACheck();
+        }
+      };
+    })();
+
+    // Lancement propre une fois le DOM et la page prêts
+    window.addEventListener('load', () => {
+      try {
+        Game.init();
+      } catch (err) {
+        console.error('Erreur d’initialisation du jeu :', err);
+      }
+    });
+  </script>
+</body>
+</html>
